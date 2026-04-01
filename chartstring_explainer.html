@@ -1,0 +1,808 @@
+<!doctype html>
+<html lang="en">
+ <head>
+  <meta charset="UTF-8">
+  <title>Columbia Engineering — ChartString &amp; ChartFields Explainer</title>
+  <style> *,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}html,body{height:100%;width:100%;}:root{--bg:#ffffff;--bg-secondary:#f5f4f0;--text-primary:#1a1a18;--text-secondary:#5f5e5a;--text-tertiary:#888780;--border:rgba(0,0,0,0.12);--border-secondary:rgba(0,0,0,0.22);--radius-md:8px;--radius-lg:12px;--font-sans:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;--font-mono:'SF Mono','Fira Code','Consolas',monospace;}@media (prefers-color-scheme:dark){:root{--bg:#1c1c1a;--bg-secondary:#252523;--text-primary:#f0ede6;--text-secondary:#b4b2a9;--text-tertiary:#888780;--border:rgba(255,255,255,0.1);--border-secondary:rgba(255,255,255,0.2);}}body{font-family:var(--font-sans);background:var(--bg);color:var(--text-primary);padding:40px 24px 60px;max-width:820px;margin:0 auto;line-height:1.6;overflow-y:auto;}header{margin-bottom:36px;}.logo-bar{display:flex;align-items:center;gap:10px;margin-bottom:12px;}.cu-badge{background:#003b71;color:#fff;font-size:11px;font-weight:600;padding:4px 10px;border-radius:5px;}h1{font-size:26px;font-weight:600;color:var(--text-primary);margin-bottom:6px;}.subtitle{font-size:15px;color:var(--text-secondary);}.section-title{font-size:11px;font-weight:500;letter-spacing:0.08em;text-transform:uppercase;color:var(--text-secondary);margin:0 0 10px;border-left:3px solid #185FA5;padding-left:8px;}section{margin-bottom:32px;}.intro-card{background:var(--bg-secondary);border-radius:var(--radius-lg);padding:16px 20px;font-size:14px;color:var(--text-secondary);line-height:1.7;border-left:3px solid #185FA5;margin-bottom:28px;}.intro-card strong{color:var(--text-primary);font-weight:500;}.chartstring-bar{display:flex;gap:4px;flex-wrap:nowrap;overflow-x:auto;padding-bottom:6px;margin-bottom:6px;}.chartstring-bar::-webkit-scrollbar{height:4px;}.chartstring-bar::-webkit-scrollbar-thumb{background:var(--border-secondary);border-radius:2px;}.cf-pill{display:flex;flex-direction:column;align-items:center;cursor:pointer;border-radius:7px;padding:7px 5px 6px;border:1.5px solid transparent;flex-shrink:0;user-select:none;}.cf-pill:hover{background:var(--bg-secondary);}@keyframes pS{0%{transform:scale(1);filter:none}10%{transform:scale(1.18) rotate(-2deg);filter:brightness(1.3) saturate(1.5)}20%{transform:scale(.92) rotate(1.5deg);filter:hue-rotate(15deg)}35%{transform:scale(1.07) rotate(-.5deg);filter:none}60%{transform:scale(.98)}100%{transform:scale(1);filter:none}}@keyframes refTilePop{0%{transform:scale(1);opacity:1}8%{transform:scale(1.12);filter:brightness(1.1)}16%{transform:scale(0.96)}100%{transform:scale(1);filter:none}}@keyframes nflGlow{0%{box-shadow:0 0 8px rgba(24,95,165,0.3),0 0 16px rgba(24,95,165,0.15),inset 0 0 12px rgba(24,95,165,0.1)}50%{box-shadow:0 0 20px rgba(24,95,165,0.6),0 0 40px rgba(24,95,165,0.3),inset 0 0 20px rgba(24,95,165,0.2)}100%{box-shadow:0 0 8px rgba(24,95,165,0.3),0 0 16px rgba(24,95,165,0.15),inset 0 0 12px rgba(24,95,165,0.1)}}@keyframes persistentGlow{0%{box-shadow:0 0 8px rgba(24,95,165,0.15),0 0 16px rgba(24,95,165,0.08),inset 0 0 6px rgba(24,95,165,0.05)}50%{box-shadow:0 0 14px rgba(24,95,165,0.25),0 0 28px rgba(24,95,165,0.12),inset 0 0 10px rgba(24,95,165,0.08)}100%{box-shadow:0 0 8px rgba(24,95,165,0.15),0 0 16px rgba(24,95,165,0.08),inset 0 0 6px rgba(24,95,165,0.05)}}.search-section{animation:persistentGlow 4s ease-in-out infinite}@keyframes float1{0%{transform:translate(0,0)}25%{transform:translate(80px,-60px)}50%{transform:translate(40px,-120px)}75%{transform:translate(-40px,-80px)}100%{transform:translate(0,0)}}@keyframes float2{0%{transform:translate(0,0)}25%{transform:translate(-60px,-90px)}50%{transform:translate(-100px,-40px)}75%{transform:translate(-50px,60px)}100%{transform:translate(0,0)}}@keyframes float3{0%{transform:translate(0,0)}25%{transform:translate(50px,80px)}50%{transform:translate(90px,30px)}75%{transform:translate(60px,-50px)}100%{transform:translate(0,0)}}.floating-dot{position:fixed;width:8px;height:8px;border-radius:50%;background:rgba(24,95,165,0.25);pointer-events:none;}.dot-1{top:15%;left:10%;animation:float1 20s ease-in-out infinite;}.dot-2{top:40%;right:8%;animation:float2 25s ease-in-out infinite;}.dot-3{bottom:20%;left:8%;animation:float3 22s ease-in-out infinite;}.cf-pill.active{border-color:#185FA5;background:#deeef9;animation:pS .55s cubic-bezier(.36,.07,.19,.97) both}.click-pop{animation:pS .55s cubic-bezier(.36,.07,.19,.97) both}.cf-code{font-family:var(--font-mono);font-size:11px;font-weight:600;padding:3px 6px;border-radius:4px;margin-bottom:3px;white-space:nowrap;}.cf-label{font-size:9px;color:var(--text-secondary);text-align:center;white-space:nowrap;max-width:58px;overflow:hidden;text-overflow:ellipsis;}.cf-pill.active .cf-label{color:#185FA5;}.hint{font-size:12px;color:var(--text-tertiary);text-align:center;margin:8px 0;}.detail-panel{border-radius:var(--radius-lg);border:0.5px solid var(--border);background:var(--bg);padding:18px 20px;min-height:130px;margin-top:10px;box-shadow:0 1px 4px rgba(0,0,0,0.05);animation:nflGlow 2.4s ease-in-out infinite;}.detail-header{display:flex;align-items:center;gap:10px;margin-bottom:10px;flex-wrap:wrap;}.detail-badge{font-family:var(--font-mono);font-size:12px;font-weight:600;padding:4px 10px;border-radius:5px;}.detail-fieldname{font-size:17px;font-weight:500;color:var(--text-primary);}.detail-len{font-size:12px;color:var(--text-secondary);margin-left:auto;}.detail-desc{font-size:14px;color:var(--text-secondary);line-height:1.7;margin-bottom:10px;}.detail-example{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--text-secondary);flex-wrap:wrap;margin-top:12px;}.example-val{font-family:var(--font-mono);font-size:13px;padding:3px 9px;border-radius:4px;font-weight:600;}.scenario-tabs{display:flex;gap:7px;flex-wrap:wrap;margin-bottom:12px;}.tab-btn{font-size:12px;padding:6px 14px;border-radius:20px;border:0.5px solid var(--border-secondary);background:transparent;color:var(--text-secondary);cursor:pointer;font-family:var(--font-sans);}.tab-btn:hover{background:var(--bg-secondary);border-color:#378ADD;}.tab-btn.active{background:#deeef9;border-color:#378ADD;color:#185FA5;font-weight:500;animation:pS .55s cubic-bezier(.36,.07,.19,.97) both;box-shadow:0 0 12px rgba(24,95,165,0.4),0 0 24px rgba(24,95,165,0.2),inset 0 0 8px rgba(24,95,165,0.15)}.scenario-cs{font-family:var(--font-mono);font-size:13px;background:var(--bg-secondary);border-radius:var(--radius-md);padding:12px 16px;letter-spacing:0.05em;color:var(--text-primary);border:0.5px solid var(--border);margin-bottom:8px;display:flex;align-items:center;}.scenario-desc{font-size:13px;color:var(--text-secondary);}.bcard{background:var(--bg-secondary);border-radius:var(--radius-md);border:0.5px solid var(--border);padding:12px 14px;display:flex;flex-direction:column;gap:6px;}.bhead{display:flex;flex-direction:column;align-items:center;gap:4px;}.bnum{width:26px;height:26px;border-radius:50%;background:#003b71;color:#fff;font-size:11px;font-weight:600;display:flex;align-items:center;justify-content:center;}.btitle{font-size:13px;font-weight:500;color:var(--text-primary);}.bsub{font-size:11px;color:var(--text-secondary);}.bdiv{border-top:0.5px solid var(--border);padding-top:6px;display:flex;justify-content:center;font-size:11px;color:var(--text-secondary);}.bdivv{border-top:0.5px solid var(--border);padding-top:6px;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:11px;color:var(--text-secondary);}.mono{font-family:var(--font-mono);white-space:nowrap;}.b-input{padding:7px 10px;border-radius:var(--radius-md);border:1px solid var(--border-secondary);background:var(--bg);color:var(--text-primary);font-family:var(--font-mono);font-size:12px;outline:none;transition:border-color 0.2s,box-shadow 0.2s;}.b-input:hover{border-color:#378ADD;box-shadow:0 0 0 2px rgba(24,95,165,0.15);}.b-input:focus{border-color:#185FA5;box-shadow:0 0 0 2px rgba(24,95,165,0.15);animation:nflGlow 2.4s ease-in-out infinite;}.ref-tile:hover{border-color:#185FA5!important;box-shadow:0 0 0 2px rgba(24,95,165,0.15);}.ref-tile.active{animation:nflGlow 2.4s ease-in-out infinite;}.reveal{opacity:0;transform:translateY(24px);transition:opacity 0.5s ease,transform 0.5s ease;}.reveal.visible{opacity:1;transform:translateY(0);}footer{margin-top:48px;padding-top:20px;border-top:0.5px solid var(--border);font-size:12px;color:var(--text-tertiary);}</style>
+  <style>body { box-sizing: border-box; }</style>
+ </head>
+ <body>
+  <header>
+   <div class="logo-bar">
+    <span class="cu-badge">COLUMBIA UNIVERSITY</span> <span style="font-size:12px;color:var(--text-secondary);">Columbia Engineering Chartstring Reference</span>
+   </div>
+   <h1>ChartStrings &amp; ChartFields</h1>
+   <p class="subtitle">Guide for Columbia Engineering</p>
+  </header>
+  <div class="intro-card">
+   A <strong>ChartString</strong> is the combination of up to 11 <strong>ChartFields</strong> that together tell Columbia's financial system (ARC) <em style="color:#185FA5;">who</em> is spending, <em style="color:#185FA5;">what</em> they're buying, <em style="color:#185FA5;">where</em> it's happening, and <em style="color:#185FA5;">how</em> it's funded. Every purchase order, journal entry, and expense in ARC requires a valid ChartString.
+  </div>
+  <section>
+   <p class="section-title">The Top 8 ChartFields — Click Any To Explore</p>
+   <div id="cs-banner" style="font-family:var(--font-mono);font-size:11px;display:flex;flex-wrap:wrap;gap:3px;margin-bottom:14px;padding:10px 14px;background:var(--bg-secondary);border-radius:var(--radius-md);border:0.5px solid var(--border);overflow:hidden;"></div>
+   <div class="chartstring-bar" id="pills-bar"></div>
+   <div class="hint" id="hint-txt">
+    Click a field above to see its definition and examples
+   </div>
+   <div class="detail-panel" id="detail-panel" style="display:none;"></div>
+  </section>
+  <section>
+   <p class="section-title" style="margin-top:4px;">Quick Reference — Common Values</p>
+   <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:16px;">
+    <div class="ref-tile" id="tile-accounts" onclick="handleRefTileClick('accounts');" style="background:var(--bg-secondary);border:1.5px solid transparent;border-radius:var(--radius-lg);padding:16px 18px;cursor:pointer;">
+     <div style="font-size:15px;font-weight:500;color:var(--text-primary);margin-bottom:4px;">Common Accounts</div>
+     <div style="font-size:12px;color:var(--text-secondary);">Natural account codes used in ENG</div>
+    </div>
+    <div class="ref-tile" id="tile-departments" onclick="handleRefTileClick('departments');" style="background:var(--bg-secondary);border:1.5px solid transparent;border-radius:var(--radius-lg);padding:16px 18px;cursor:pointer;">
+     <div style="font-size:15px;font-weight:500;color:var(--text-primary);margin-bottom:4px;">Common Departments</div>
+     <div style="font-size:12px;color:var(--text-secondary);">Browse ENG departments</div>
+    </div>
+    <div class="ref-tile" id="tile-initiatives" onclick="handleRefTileClick('initiatives');" style="background:var(--bg-secondary);border:1.5px solid transparent;border-radius:var(--radius-lg);padding:16px 18px;cursor:pointer;">
+     <div style="font-size:15px;font-weight:500;color:var(--text-primary);margin-bottom:4px;">Common Initiatives</div>
+     <div style="font-size:12px;color:var(--text-secondary);">Initiative codes used across ENG</div>
+    </div>
+    <div class="ref-tile" id="tile-segments" onclick="handleRefTileClick('segments');" style="background:var(--bg-secondary);border:1.5px solid transparent;border-radius:var(--radius-lg);padding:16px 18px;cursor:pointer;">
+     <div style="font-size:15px;font-weight:500;color:var(--text-primary);margin-bottom:4px;">Common Segments</div>
+     <div style="font-size:12px;color:var(--text-secondary);">Segment codes used across ENG</div>
+    </div>
+   </div>
+   <div id="ref-panel" style="display:none;border-radius:var(--radius-lg);border:0.5px solid var(--border);background:var(--bg);padding:18px 20px;margin-bottom:4px;"></div>
+  </section>
+  <section>
+   <p class="section-title">Example ChartStrings — real-world Columbia Engineering scenarios</p>
+   <div class="scenario-tabs" id="scenario-tabs"></div>
+   <div class="scenario-cs" id="scenario-cs" style="display:none;"></div>
+   <div class="scenario-desc" id="scenario-desc" style="display:none;"></div>
+  </section>
+  <section>
+   <p class="section-title">Build a ChartString</p>
+   <div style="background:var(--bg-secondary);border-radius:var(--radius-lg);padding:18px 20px;border:0.5px solid var(--border);">
+    <p style="font-size:13px;color:var(--text-secondary);margin-bottom:14px;">Fill in fields to build your ChartString. Mismatched values trigger a warning.</p>
+    <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:10px;margin-bottom:14px;" id="builder-fields"></div>
+    <div id="builder-warning" style="display:none;background:#fae9c8;border:1px solid #854F0B;border-radius:var(--radius-md);padding:10px 14px;font-size:13px;color:#633806;margin-bottom:10px;"></div>
+    <div style="background:var(--bg);border-radius:var(--radius-md);border:0.5px solid var(--border);padding:12px 16px;font-family:var(--font-mono);font-size:13px;letter-spacing:0.05em;color:var(--text-primary);min-height:44px;position:relative;display:flex;align-items:center;" id="builder-output">
+     <span style="color:var(--text-tertiary);font-style:italic;font-family:var(--font-sans);font-size:12px;">ChartString appears here</span><button id="builder-copy-btn" style="display:none;position:absolute;right:10px;top:50%;transform:translateY(-50%);font-size:11px;padding:4px 10px;border-radius:var(--radius-md);border:0.5px solid var(--border-secondary);background:var(--bg-secondary);color:var(--text-secondary);cursor:pointer;font-family:var(--font-sans);">Copy</button>
+    </div>
+   </div>
+  </section>
+  <section>
+   <p class="section-title">Search All ChartField Values</p>
+   <div class="search-section" style="margin-bottom:14px;border-radius:var(--radius-lg);border:0.5px solid var(--border);background:var(--bg);padding:14px;"><input id="search-input" type="text" placeholder="Search codes, descriptions..." oninput="runSearch()" class="b-input" style="width:100%;font-size:13px;padding:10px 14px;border:1px solid var(--border-secondary);border-radius:var(--radius-md);transition:border-color 0.2s,box-shadow 0.2s;" onfocus="this.style.borderColor='#185FA5';this.style.boxShadow='0 0 0 3px rgba(24,95,165,0.25)'" onblur="this.style.borderColor='';this.style.boxShadow=''">
+    <div id="search-results" style="display:none;border:0.5px solid var(--border);border-radius:var(--radius-md);max-height:280px;overflow-y:auto;margin-top:6px;"></div>
+   </div>
+  </section>
+  <footer>
+   Columbia University · School of Engineering and Applied Science · Finance Reference Guide · For questions contact your departmental finance administrator or the Columbia Engineering Finance Office.
+  </footer>
+  <script>
+function pop(el){el.classList.remove('click-pop');void el.offsetWidth;el.classList.add('click-pop');}
+const REF_DATA = {
+accounts: {
+label:'Natural Account',col1:'Account',col2:'Description',col3:'Category',col4:'Definition',color:'#185FA5',
+categories:['Category 1 — Assets','Category 2 — Liabilities','Category 3 — Fund Balances','Category 4 — Revenue','Category 5 — Salaries & Fringe','Category 6 — OTPS','Category 7 — Internal Transfers'],
+items:[
+{code:'13010',desc:'Government Billed AR',cat:'Category 1 — Assets',def:'Accounts receivable from government sources that have been billed.'},
+{code:'13000',desc:'Government Unbilled AR',cat:'Category 1 — Assets',def:'Accounts receivable from government sources that have not yet been billed.'},
+{code:'13410',desc:'Private G&C Billed AR',cat:'Category 1 — Assets',def:'Accounts receivable from private grants and contracts that have been billed.'},
+{code:'13400',desc:'Private G&C Unbilled AR',cat:'Category 1 — Assets',def:'Accounts receivable from private grants and contracts that have not yet been billed.'},
+{code:'14000',desc:'Pooled Investments Cost',cat:'Category 1 — Assets',def:'Cost basis of investments held in university pooled investment accounts.'},
+{code:'17110',desc:'Prepaid Vouchers From AP',cat:'Category 1 — Assets',def:'Prepaid amounts paid to vendors in advance of services or goods.'},
+{code:'13800',desc:'Student Loan Receivable',cat:'Category 1 — Assets',def:'Outstanding loans made to students that are expected to be repaid.'},
+{code:'13500',desc:'Investment Income Receivable',cat:'Category 1 — Assets',def:'Accrued interest or dividends owed from investments.'},
+{code:'20550',desc:'P-Card Liability',cat:'Category 2 — Liabilities',def:'Outstanding balance owed on procurement cards.'},
+{code:'20100',desc:'Accounts Payable',cat:'Category 2 — Liabilities',def:'Money owed to vendors and suppliers for goods or services received.'},
+{code:'20200',desc:'Accrued Expenses',cat:'Category 2 — Liabilities',def:'Expenses that have been incurred but invoices have not yet been received.'},
+{code:'30000',desc:'Net Assets',cat:'Category 3 — Fund Balances',def:'The residual equity or net assets of the university.'},
+{code:'4000',desc:'Tuition',cat:'Category 4 — Revenue',def:'Tuition revenue from students for academic programs.'},
+{code:'40510',desc:'Application Fees',cat:'Category 4 — Revenue',def:'Fees charged to applicants for processing applications.'},
+{code:'41000',desc:'Government Revenue - Direct',cat:'Category 4 — Revenue',def:'Direct revenue from government grants or contracts.'},
+{code:'41100',desc:'Government Revenue - F&A',cat:'Category 4 — Revenue',def:'Facilities and administrative cost recovery revenue from government sources.'},
+{code:'53300',desc:'Officer of Administration',cat:'Category 5 — Salaries & Fringe',def:'Salary and benefits for administrative officers.'},
+{code:'50010',desc:'Prof (Tenured)',cat:'Category 5 — Salaries & Fringe',def:'Salary and benefits for tenured professors.'},
+{code:'52220',desc:'Postdoc Research Scientist - FT',cat:'Category 5 — Salaries & Fringe',def:'Salary paid to full-time postdoctoral research scientists.'},
+{code:'52810',desc:'GRA (Subject to Tuition)',cat:'Category 5 — Salaries & Fringe',def:'Salary paid to graduate research assistants with tuition charged.'},
+{code:'54410',desc:'Student Casuals (FT)',cat:'Category 5 — Salaries & Fringe',def:'Wages paid to full-time casual student workers.'},
+{code:'61500',desc:'Lab Supplies - General',cat:'Category 6 — OTPS',def:'General supplies for laboratory use.'},
+{code:'61410',desc:'Office Supplies - General',cat:'Category 6 — OTPS',def:'General office supplies such as paper, pens, and folders.'},
+{code:'65210',desc:'Domestic Transportation',cat:'Category 6 — OTPS',def:'Travel expenses for domestic transportation such as airfare, train, taxi, or rideshare.'},
+{code:'65220',desc:'Domestic Meals',cat:'Category 6 — OTPS',def:'Meal expenses during domestic travel.'},
+{code:'65230',desc:'Domestic Lodging',cat:'Category 6 — OTPS',def:'Hotel and lodging expenses during domestic travel.'},
+{code:'61405',desc:'Supplies and Materials - General',cat:'Category 6 — OTPS',def:'General supplies and materials used in operations.'},
+{code:'64350',desc:'Meetings and Events',cat:'Category 6 — OTPS',def:'Expenses for hosting meetings and events.'},
+{code:'65310',desc:'International Transportation',cat:'Category 6 — OTPS',def:'Travel expenses for international transportation.'},
+{code:'66475',desc:'Travel - Segregated',cat:'Category 6 — OTPS',def:'Travel expenses tracked as segregated.'},
+{code:'64005',desc:'Services - General',cat:'Category 6 — OTPS',def:'General services purchased from vendors not categorized elsewhere.'},
+{code:'65020',desc:'Subcontracts Out of MTDC',cat:'Category 6 — OTPS',def:'Subcontract costs excluded from Modified Total Direct Cost base.'},
+{code:'64505',desc:'Consultants - General',cat:'Category 6 — OTPS',def:'Fees paid to external consultants for general consulting services.'},
+{code:'64540',desc:'Marketing Consultants',cat:'Category 6 — OTPS',def:'Fees paid to marketing and communications consultants.'},
+{code:'64305',desc:'Photographic Service',cat:'Category 6 — OTPS',def:'Professional photography and imaging services.'},
+{code:'64110',desc:'Lab Services',cat:'Category 6 — OTPS',def:'External laboratory testing and analysis services.'},
+{code:'65330',desc:'International Lodging',cat:'Category 6 — OTPS',def:'Hotel and lodging expenses during international travel.'},
+{code:'61690',desc:'Food - Staff & Faculty',cat:'Category 6 — OTPS',def:'Food and refreshments for staff and faculty.'},
+{code:'65320',desc:'International Meals',cat:'Category 6 — OTPS',def:'Meal expenses during international travel.'},
+{code:'61910',desc:'Minor Equipment - General',cat:'Category 6 — OTPS',def:'General minor equipment purchases not capitalized.'},
+{code:'63450',desc:'Freight & Parcel Shipping',cat:'Category 6 — OTPS',def:'Costs for shipping and delivery of packages and materials.'},
+{code:'64365',desc:'Conference Fees',cat:'Category 6 — OTPS',def:'Registration and participation fees for conferences.'},
+{code:'64055',desc:'CU Facilities Chargeable Work',cat:'Category 6 — OTPS',def:'Chargeable work performed by Columbia Facilities services.'},
+{code:'61925',desc:'Minor Equipment - Computers',cat:'Category 6 — OTPS',def:'Purchase of smaller computer equipment not capitalized.'},
+{code:'68100',desc:'R&D Component Parts - Capital',cat:'Category 6 — OTPS',def:'Parts purchased to build capital research equipment.'},
+{code:'64330',desc:'Subscriptions',cat:'Category 6 — OTPS',def:'Subscription expenses for journals and periodicals.'},
+{code:'61160',desc:'GRA Tuition - Direct Charge',cat:'Category 6 — OTPS',def:'Graduate research assistant tuition charged directly to grants or projects.'},
+{code:'64150',desc:'Office Services - General',cat:'Category 6 — OTPS',def:'General office support services.'},
+{code:'63280',desc:'Web Expenses',cat:'Category 6 — OTPS',def:'Website design, hosting, and maintenance expenses.'},
+{code:'66410',desc:'Alcoholic Beverages',cat:'Category 6 — OTPS',def:'Alcoholic beverage purchases for events.'},
+{code:'75400',desc:'IU - General Fund Transfer',cat:'Category 7 — Internal Transfers',def:'Transfers between internal university accounts.'}
+]},
+initiatives: {
+label:'Initiative',col1:'Initiative',col2:'Description',col3:'Category',col4:'Definition',color:'#854F0B',
+categories:['Administration (2XXXX)','Education (4XXXX)','Research (6XXXX)'],
+items:[
+{code:'60908',desc:'ENG Specific Research',cat:'Research (6XXXX)',def:'Support for specific research projects or initiatives.'},
+{code:'60909',desc:'ENG Start-up',cat:'Research (6XXXX)',def:'Startup funding for faculty research and lab establishment.'},
+{code:'29214',desc:'ENG Dept General Operations',cat:'Administration (2XXXX)',def:'General operating funding for departments.'},
+{code:'41814',desc:'ENG Faculty Discretionary',cat:'Education (4XXXX)',def:'Faculty discretionary support funding.'},
+{code:'41809',desc:'ENG Undergraduate Academic',cat:'Education (4XXXX)',def:'Funding for undergraduate academic programs.'},
+{code:'40096',desc:'ENG Summer Salary Costs',cat:'Education (4XXXX)',def:'Funding for summer salary costs.'},
+{code:'29223',desc:'ENG Student Recruitment',cat:'Administration (2XXXX)',def:'Funding for student recruitment efforts.'},
+{code:'41804',desc:'ENG Graduate Activities',cat:'Education (4XXXX)',def:'Support for graduate student activities.'},
+{code:'60910',desc:'ENG SEAS Inter. Res. Seed Fund',cat:'Research (6XXXX)',def:'Support for interdisciplinary SEAS research seed funding.'},
+{code:'60900',desc:'ENG Deans Research Support',cat:'Research (6XXXX)',def:'Dean\'s funding for research support.'},
+{code:'41826',desc:'ENG Student Clubs',cat:'Education (4XXXX)',def:'Support for student clubs and organizations.'},
+{code:'41802',desc:'ENG Conferences',cat:'Education (4XXXX)',def:'Support for conferences and related participation costs.'},
+{code:'41803',desc:'ENG Graduate Academic',cat:'Education (4XXXX)',def:'Funding for graduate academic programs.'},
+{code:'41816',desc:'ENG Fellowship Support',cat:'Education (4XXXX)',def:'Funding for fellowships and stipend support.'},
+{code:'41808',desc:'ENG Teaching assistants',cat:'Education (4XXXX)',def:'Support for teaching assistant costs.'},
+{code:'41815',desc:'ENG Professorships',cat:'Education (4XXXX)',def:'Support for professorship-related costs.'},
+{code:'41821',desc:'ENG Orientation',cat:'Education (4XXXX)',def:'Support for orientation programming.'},
+{code:'41817',desc:'ENG High School Programs',cat:'Education (4XXXX)',def:'Support for high school outreach programs.'},
+{code:'29205',desc:'ENG Graduate Admissions',cat:'Administration (2XXXX)',def:'Support for graduate admissions activity.'},
+{code:'29216',desc:'ENG Special Event',cat:'Administration (2XXXX)',def:'Funding for special events.'},
+{code:'60901',desc:'ENG Dept Research Support',cat:'Research (6XXXX)',def:'Departmental funding for research support.'},
+{code:'29220',desc:'ENG Fundraising',cat:'Administration (2XXXX)',def:'Funding for fundraising and advancement activity.'},
+{code:'29210',desc:'ENG Renovations and Repairs',cat:'Administration (2XXXX)',def:'Funding for renovations and repairs.'},
+{code:'40511',desc:'ENG Faculty Support - General',cat:'Education (4XXXX)',def:'General support for faculty-related needs.'},
+{code:'41810',desc:'ENG Undergraduate Activities',cat:'Education (4XXXX)',def:'Support for undergraduate student activities.'}
+]},
+segments: {
+label:'Segment',col1:'Segment',col2:'Description',col3:'Category',col4:'Definition',color:'#3B6D11',
+items:[
+{code:'52000001',desc:'ENG Admissions',def:'Funding for admissions-related activity.'},
+{code:'52000002',desc:'ENG CVN',def:'Support for Columbia Video Network programs and operations.'},
+{code:'52000003',desc:'ENG Development',def:'Funding for development and advancement activity.'},
+{code:'52000004',desc:'ENG Engineering News',def:'Support for engineering news, communications, and publications.'},
+{code:'52000005',desc:'ENG FT Instruction',def:'Funding for full-time instructional activity.'},
+{code:'52000006',desc:'ENG Graduate clearing',def:'Temporary clearing segment for graduate-related activity.'},
+{code:'52000007',desc:'ENG Masters aid',def:'Support for master\'s student financial aid.'},
+{code:'52000008',desc:'ENG Medical Fees',def:'Funding for medical fee-related costs.'},
+{code:'52000009',desc:'ENG Other leave',def:'Funding related to other leave balances or leave coverage.'},
+{code:'52000010',desc:'ENG PT Instruction',def:'Funding for part-time instructional activity.'},
+{code:'52000011',desc:'ENG PhD Financial Aid',def:'Support for PhD student financial aid.'},
+{code:'52000012',desc:'ENG Prizes/Awards',def:'Funding for prizes and awards.'},
+{code:'52000013',desc:'ENG Sabbatical',def:'Support for sabbatical-related costs.'},
+{code:'52000014',desc:'ENG Summer salary non-tenured',def:'Funding for summer salary for non-tenured faculty.'},
+{code:'52000015',desc:'ENG Summer salary -tenured',def:'Funding for summer salary for tenured faculty.'},
+{code:'52000016',desc:'ENG Undergraduate - other',def:'Support for undergraduate expenses not otherwise categorized.'},
+{code:'52000017',desc:'ENG Undergraduate clearing',def:'Temporary clearing segment for undergraduate-related activity.'},
+{code:'52000018',desc:'ENG Undergraduate- CUG',def:'Support for undergraduate activity tied to Columbia College or CUG.'},
+{code:'52000019',desc:'ENG Study Abroad',def:'Funding for study abroad activity.'},
+{code:'52000020',desc:'ENG Financial Aid Gen',def:'General financial aid support funding.'},
+{code:'52000021',desc:'ENG Egleston',def:'Support for Egleston-related activity or space.'},
+{code:'52000022',desc:'ENG NWC Bldg',def:'Support for Northwest Corner Building activity or space.'},
+{code:'52000023',desc:'ENG Summer',def:'Funding for summer programs or activity.'},
+{code:'52000024',desc:'ENG Entrepreneurship',def:'Support for entrepreneurship programs and initiatives.'},
+{code:'52000025',desc:'ENG Diversity',def:'Funding for diversity-related initiatives.'},
+{code:'52000026',desc:'ENG Teaching Lab',def:'Support for teaching lab costs and supplies.'},
+{code:'52000027',desc:'ENG Career Matching',def:'Funding for career matching or career services support.'},
+{code:'52000028',desc:'ENG Aerocom',def:'Support for aerocom or aeronautics-related activity.'},
+{code:'52000029',desc:'ENG NAMRC33',def:'Funding for NAMRC33-related activity or project support.'},
+{code:'52000030',desc:'ENG PKC',def:'Support for PKC-related activity or initiative.'},
+{code:'52000031',desc:'ENG AICI',def:'Funding for AICI-related activity or initiative.'},
+{code:'52000032',desc:'ENG ACNS',def:'Support for ACNS-related activity or initiative.'},
+{code:'52000033',desc:'ENG Alumni Reunions',def:'Funding for alumni reunion events and support.'},
+{code:'52000034',desc:'ENG Development Admin',def:'Support for development administration costs.'},
+{code:'52000035',desc:'ENG Executive Education',def:'Funding for executive education programs.'},
+{code:'52000036',desc:'ENG Student Clubs/Organization',def:'Support for student clubs and organizations.'},
+{code:'52000037',desc:'ENG MS SEAS-Jrnl program',def:'Funding for the SEAS journalism program.'},
+{code:'52000038',desc:'ENG MS IEOR Financial Eng Fees',def:'Funding for MS IEOR Financial Engineering fees.'},
+{code:'52000039',desc:'ENG MS Tuition Sharing',def:'Support for MS tuition sharing arrangements.'},
+{code:'52000040',desc:'ENG IEOR MS Program EMFINE',def:'Funding for the IEOR EMFINE master\'s program.'},
+{code:'52000041',desc:'ENG IEOR MS Program EMMSNE',def:'Funding for the IEOR EMMSNE master\'s program.'},
+{code:'52000042',desc:'ENG EE Staff Orders',def:'Support for EE staff orders or departmental purchasing.'},
+{code:'52000043',desc:'ENG Summer Tuition IEOR',def:'Support for summer tuition in IEOR.'},
+{code:'52000044',desc:'ENG MS SEAS Journalism',def:'Funding for the MS SEAS journalism program.'},
+{code:'52000045',desc:'ENG MS Construction Management',def:'Funding for the MS Construction Management program.'},
+{code:'52000046',desc:'ENG DSI_Online Certificate',def:'Funding for DSI online certificate activity.'},
+{code:'52000047',desc:'ENG Strategic Forums',def:'Support for strategic forums and related events.'},
+{code:'52000048',desc:'ENG Student',def:'General student-related support funding.'},
+{code:'52000049',desc:'ENG Graduation',def:'Support for graduation-related expenses.'},
+{code:'52000050',desc:'ENG MOU APAM',def:'MOU-related funding for APAM activity.'},
+{code:'52000051',desc:'ENG MOU CHEN',def:'MOU-related funding for Chemical Engineering.'},
+{code:'52000052',desc:'ENG MOU CEEM',def:'MOU-related funding for CEEM activity.'},
+{code:'52000053',desc:'ENG MOU COMS',def:'MOU-related funding for Computer Science.'},
+{code:'52000054',desc:'ENG MOU ELEN',def:'MOU-related funding for Electrical Engineering.'},
+{code:'52000055',desc:'ENG MOU IEOR',def:'MOU-related funding for IEOR activity.'},
+{code:'52000056',desc:'ENG MOU MECE',def:'MOU-related funding for Mechanical Engineering.'},
+{code:'52000057',desc:'ENG MOU EAEE',def:'MOU-related funding for EAEE activity.'},
+{code:'52000058',desc:'ENG MOU BMEN',def:'MOU-related funding for Biomedical Engineering.'},
+{code:'52000059',desc:'ENG Executive Meeting',def:'Support for executive meeting costs.'},
+{code:'52000060',desc:'ENG Holiday',def:'Funding for holiday-related activity or events.'},
+{code:'52000061',desc:'ENG MOU CNI',def:'MOU-related funding for CNI activity.'},
+{code:'52000062',desc:'ENG MOU CCLS',def:'MOU-related funding for CCLS activity.'},
+{code:'52000063',desc:'ENG MOU GISS',def:'MOU-related funding for GISS activity.'},
+{code:'52000064',desc:'ENG MOU DSI',def:'MOU-related funding for DSI activity.'},
+{code:'52000065',desc:'ENG Field Methods Course',def:'Support for field methods course activity.'},
+{code:'52000066',desc:'ENG Proxy used for Budgeting',def:'Proxy segment used for budgeting purposes.'},
+{code:'52000067',desc:'ENG Teaching Fellow',def:'Funding for teaching fellow costs.'},
+{code:'52000068',desc:'ENG Summer tuition CS',def:'Support for summer tuition in Computer Science.'},
+{code:'52000069',desc:'ENG Masters',def:'Support for master\'s program activity.'},
+{code:'52000070',desc:'ENG PHD',def:'Support for PhD program activity.'},
+{code:'52000071',desc:'ENG Faculty',def:'General faculty-related support funding.'},
+{code:'52000072',desc:'ENG Tesla',def:'Support for Tesla-related activity.'},
+{code:'52000073',desc:'ENG Ambassadors',def:'Funding for ambassador programs and student representatives.'},
+{code:'52000074',desc:'ENG Computer Engineering',def:'Support for computer engineering activity.'},
+{code:'52000075',desc:'ENG Entire EE Dept',def:'Funding representing the entire Electrical Engineering department.'},
+{code:'52000076',desc:'ENG K-5 Tuition SupportFaculty',def:'Funding for K-5 tuition support for faculty-related programs.'},
+{code:'52000077',desc:'ENG MRSEC Agreement',def:'Support for MRSEC agreement activity.'},
+{code:'52000078',desc:'ENG Dependent Care Fin Aid',def:'Support for dependent care financial aid.'},
+{code:'52000079',desc:'ENG ELEN LAB budget',def:'Support for ELEN lab budgeting.'},
+{code:'52000080',desc:'ENG ELEN IT budget',def:'Funding for ELEN IT budget needs.'},
+{code:'52000081',desc:'ENG Rio Innovation',def:'Support for Rio Innovation activity.'},
+{code:'52000082',desc:'ENG Tesla Expenses',def:'Funding for Tesla-related expenses.'},
+{code:'52000083',desc:'ENG Neuro Tech Center',def:'Funding for the NeuroTech Center.'},
+{code:'52000084',desc:'ENG OUTREACH PROGRAMS',def:'Funding for outreach programs.'},
+{code:'52000085',desc:'ENG Strategic Initiatives',def:'Support for strategic initiatives.'},
+{code:'52000086',desc:'ENG - Catering',def:'Support for catering-related costs.'},
+{code:'52000087',desc:'ENG FoundationsofDataScience',def:'Support for Foundations of Data Science activity.'},
+{code:'52000088',desc:'ENG DSI_Smart Cities',def:'Funding for DSI Smart Cities programming.'},
+{code:'52000089',desc:'ENG DSI_Certificate',def:'Support for DSI Certificate activity.'},
+{code:'52000090',desc:'ENG DSI_CYBERSECURITY',def:'Support for DSI cybersecurity programming.'},
+{code:'52000091',desc:'ENG DSI_Master of Science',def:'Funding for DSI Master of Science activity.'},
+{code:'52000092',desc:'ENG DSI_New Media',def:'Support for DSI new media activity.'},
+{code:'52000093',desc:'ENG DSI_Health Analytics',def:'Funding for DSI Health Analytics activity.'},
+{code:'52000094',desc:'ENG DSI_Financial & Business',def:'Funding for DSI financial and business activity.'},
+{code:'52000095',desc:'ENG Sindeband Auditorium',def:'Support for Sindeband Auditorium costs.'},
+{code:'52000096',desc:'ENG Education_Activities',def:'Funding for education-related activities.'},
+{code:'52000097',desc:'ENG DSI_Industry_Affiliates',def:'Support for DSI industry affiliates.'},
+{code:'52000098',desc:'ENG Technology',def:'Support for technology-related expenses.'},
+{code:'52000099',desc:'ENG Davis Auditorium',def:'Support for Davis Auditorium costs.'},
+{code:'52000100',desc:'ENG Carleton Commons',def:'Support for Carleton Commons activity.'},
+{code:'52000101',desc:'ENG MECE MS Summer Tuition',def:'Support for MECE MS summer tuition.'},
+{code:'52000102',desc:'ENG Staff Meeting',def:'Funding for staff meeting costs.'},
+{code:'52000103',desc:'ENG DSI General Operations',def:'General operating support for DSI.'},
+{code:'52000104',desc:'ENG DSI Elsevir',def:'Funding for DSI Elsevier-related costs.'},
+{code:'52000105',desc:'ENG DSI EdX',def:'Support for DSI EdX activity.'},
+{code:'52000106',desc:'ENG Provost Support',def:'Funding for Provost support.'},
+{code:'52000107',desc:'ENG Vacancies',def:'Support for vacancy-related balances or savings.'},
+{code:'52000108',desc:'ENG New Hires',def:'Funding for new hire-related costs.'},
+{code:'52000109',desc:'ENG Retention & Promotions',def:'Funding for retention and promotions activity.'},
+{code:'52000110',desc:'ENG Fume Hood Service',def:'Support for fume hood service costs.'},
+{code:'52000111',desc:'ENG PostDoc',def:'Support for postdoctoral activity.'},
+{code:'52000112',desc:'ENG Woman in Computer Science',def:'Funding for Women in Computer Science activity.'},
+{code:'52000113',desc:'ENG Application Develpmnt Init',def:'Funding for application development initiatives.'},
+{code:'52000114',desc:'ENG Coffee Hour',def:'Support for coffee hour events.'},
+{code:'52000115',desc:'ENG Hackathons',def:'Support for hackathons and related events.'},
+{code:'52000116',desc:'ENG Natural Language Processg',def:'Funding for natural language processing activity.'},
+{code:'52000117',desc:'ENG ISSO Fees',def:'Support for ISSO fee-related costs.'},
+{code:'52000118',desc:'ENG Parental Leave',def:'Support for parental leave costs.'},
+{code:'52000119',desc:'ENG Summer Tuition BMEN',def:'Funding for summer tuition in BMEN.'},
+{code:'52000120',desc:'ENG Summer Tuition ELEN',def:'Funding for summer tuition in ELEN.'},
+{code:'52000121',desc:'ENG Course Assistant',def:'Support for course assistant costs.'},
+{code:'52000122',desc:'ENG Reader',def:'Funding for reader-related costs.'},
+{code:'52000123',desc:'ENG Adjunct Professors',def:'Support for adjunct professor-related activity.'},
+{code:'52000124',desc:'ENG PETTY CASH',def:'Funding for petty cash usage.'},
+{code:'52000125',desc:'ENG Course Fee Waivers for UG',def:'Funding for undergraduate course fee waivers.'},
+{code:'52000126',desc:'ENG PhD Campus Visits',def:'Support for PhD campus visits.'},
+{code:'52000127',desc:'ENG YE Accrual',def:'Funding for year-end accrual activity.'},
+{code:'52000128',desc:'ENG Lab refresher',def:'Support for refreshments or supplies for lab activity.'},
+{code:'52000129',desc:'ENG Faculty Office refresher',def:'Funding for refreshments or supplies for faculty office activity.'},
+{code:'52000130',desc:'ENG Repairs',def:'Support for repair-related costs.'},
+{code:'52000131',desc:'ENG Preventive Maintenance',def:'Funding for preventive maintenance.'},
+{code:'52000132',desc:'ENG CS TA DEPT MEAL',def:'Support for CS teaching assistant department meals.'},
+{code:'52000133',desc:'ENG FORMULA SAE STUD CLUB',def:'Support for Formula SAE student club activity.'},
+{code:'52000134',desc:'ENG ROBOTICS STUD CLUB',def:'Support for Robotics Student Club activity.'},
+{code:'52000135',desc:'ENG FIRST ROBOTICS STUD CLUB',def:'Support for FIRST Robotics Student Club activity.'},
+{code:'52000136',desc:'ENG AMER SOC OF MECH ENG CLUB',def:'Funding for American Society of Mechanical Engineers club activity.'},
+{code:'52000137',desc:'ENG AMER INST OF AERONAUTICS',def:'Support for American Institute of Aeronautics activity.'},
+{code:'52000138',desc:'ENG MECHANICAL ENG GRAD ASSOC',def:'Funding for Mechanical Engineering Graduate Association activity.'},
+{code:'52000139',desc:'ENG O/D Funding',def:'Support for overdraft or operating deficit funding.'},
+{code:'52000140',desc:'ENG Student Office Refresher',def:'Support for refreshments or supplies for student office activity.'},
+{code:'52000141',desc:'ENG Staff Office Refresher',def:'Support for refreshments or supplies for staff office activity.'},
+{code:'52000142',desc:'ENG Casual Employees',def:'Funding for casual employee-related activity.'},
+{code:'52000143',desc:'ENG DEPT ICR RETURN',def:'Funding for departmental ICR return.'},
+{code:'52000144',desc:'ENG DSI_External Events',def:'Funding for DSI external events.'},
+{code:'52000145',desc:'ENG SEAS/A&S MOU',def:'Support for SEAS/A&S MOU activity.'},
+{code:'52000146',desc:'ENG MS-ERM Program',def:'Support for MS-ERM program activity.'},
+{code:'52000147',desc:'ENG DSI Sense,Collect & Move',def:'Support for DSI Sense, Collect & Move activity.'},
+{code:'52000148',desc:'ENG DSI Frontiers in Computing',def:'Funding for DSI Frontiers in Computing.'},
+{code:'52000149',desc:'ENG DSI Computation Social Sci',def:'Funding for DSI Computation Social Science activity.'},
+{code:'52000150',desc:'ENG Faculty Meeting',def:'Funding for faculty meeting costs.'},
+{code:'52000151',desc:'ENG DSI Collaboratory',def:'Funding for DSI Collaboratory activity.'},
+{code:'52000152',desc:'ENG Closeout Transfer',def:'Funding for closeout transfer activity.'},
+{code:'52000153',desc:'ENG Visiting Students',def:'Support for visiting student-related activity.'},
+{code:'52000154',desc:'ENG Costa Commons',def:'Support for Costa Commons activity.'},
+{code:'52000155',desc:'ENG Rsrch Training & Educat',def:'Funding for research training and education.'},
+{code:'52000156',desc:'ENG DSI Data Science Day',def:'Support for DSI Data Science Day.'},
+{code:'52000157',desc:'ENG Balance of Trade',def:'Support for balance-of-trade-related activity.'},
+{code:'52000158',desc:'ENG Dept Chair',def:'Funding for department chair-related activity.'},
+{code:'52000159',desc:'ENG Dept Vice Chair',def:'Support for department vice chair-related activity.'},
+{code:'52000160',desc:'ENG Transfer Proxy for Budget',def:'Transfer proxy used for budgeting or allocation.'},
+{code:'52000161',desc:'ENG CS NECKELS',def:'Funding for CS Neckels-related activity.'},
+{code:'52000162',desc:'ENG DSI Campus Connections',def:'Support for DSI Campus Connections.'},
+{code:'52000163',desc:'ENG MicroMasters Bus Analytics',def:'Funding for MicroMasters in Business Analytics.'},
+{code:'52000164',desc:'ENG Graduate - other',def:'Support for graduate expenses not otherwise categorized.'},
+{code:'52000165',desc:'ENG MECE Lab Enhancement',def:'Funding for MECE lab enhancement.'},
+{code:'52000166',desc:'ENG Recreational Fees',def:'Support for recreational fee-related activity.'},
+{code:'52000167',desc:'ENG Staff General',def:'General staff-related support funding.'},
+{code:'52000168',desc:'ENG Uniform Cleaning',def:'Support for uniform cleaning costs.'},
+{code:'52000169',desc:'ENG TA Expenses',def:'Funding for teaching assistant expenses.'},
+{code:'52000170',desc:'ENG DSI Center Chair Payments',def:'Funding for DSI center chair payments.'},
+{code:'52000171',desc:'ENG CHEME S2E',def:'Support for CHEME S2E activity.'},
+{code:'52000172',desc:'ENG Shared Labs',def:'Funding for shared lab-related costs.'},
+{code:'52000173',desc:'ENG Facilities Fees',def:'Funding for facilities fee-related costs.'},
+{code:'52000174',desc:'ENG Late Fees',def:'Support for late fee-related activity.'},
+{code:'52000175',desc:'ENG MSTA',def:'Support for MSTA-related activity.'},
+{code:'52000176',desc:'ENG BME Grabme',def:'Funding for BME Grabme or related activity.'},
+{code:'52000177',desc:'ENG BME SFB',def:'Funding for BME SFB activity.'},
+{code:'52000178',desc:'ENG BME BMES',def:'Funding for BME BMES student organization activity.'},
+{code:'52000179',desc:'ENG BME IEEE- EMBS',def:'Support for BME IEEE-EMBS student organization activity.'},
+{code:'52000180',desc:'ENG CNI Labs General',def:'Support for CNI Labs general operations.'},
+{code:'52000181',desc:'ENG CNI Clean Room',def:'Support for CNI Clean Room operations.'},
+{code:'52000182',desc:'ENG CNI EM Lab',def:'Funding for CNI EM Lab operations.'},
+{code:'52000183',desc:'ENG CNI SMCL',def:'Funding for CNI SMCL activity.'},
+{code:'52000184',desc:'ENG Bulletin',def:'Funding for bulletin-related activity.'},
+{code:'52000185',desc:'ENG Prof Develop&Leader (PDL)',def:'Funding for professional development and leadership activity.'},
+{code:'52000186',desc:'ENG Committee on Instruction',def:'Support for Committee on Instruction activity.'},
+{code:'52000187',desc:'ENG Research Symposium',def:'Funding for research symposium activity.'},
+{code:'52000188',desc:'ENG Career Placement & Develop',def:'Support for career placement and development activity.'},
+{code:'52000189',desc:'ENG Emerging Scholars Program',def:'Funding for the Emerging Scholars Program.'},
+{code:'52000190',desc:'ENG CVN Student Support',def:'Support for CVN student support.'},
+{code:'52000191',desc:'ENG Lasker Machine Shop',def:'Support for Lasker Machine Shop activity.'},
+{code:'52000192',desc:'ENG CVN Dept Share',def:'Support for CVN department share activity.'},
+{code:'52000193',desc:'ENG MECE CSI Operations',def:'Funding for MECE CSI operations.'},
+{code:'52000194',desc:'ENG CUCSSA Spring Gala',def:'Support for the CUCSSA Spring Gala.'},
+{code:'52000195',desc:'ENG CUCSSA Prospects Conferenc',def:'Funding for CUCSSA Prospects Conference.'},
+{code:'52000196',desc:'ENG SENIOR DESIGN',def:'Support for senior design activity.'},
+{code:'52000197',desc:'ENG Makerspace Computer&Graphi',def:'Support for Makerspace computer and graphics activity.'},
+{code:'52000198',desc:'ENG CNI Superusers Program',def:'Funding for CNI Superusers Program.'},
+{code:'52000199',desc:'ENG ADJUNCT READERS',def:'Support for adjunct reader-related costs.'},
+{code:'52000200',desc:'ENG Unassigned',def:'Unassigned segment used as a placeholder.'},
+{code:'52000201',desc:'ENG SEAS/A&S Tuition Share MOU',def:'Funding for SEAS/A&S tuition share under an MOU.'},
+{code:'52000202',desc:'ENG Computing in Context',def:'Funding for Computing in Context activity.'},
+{code:'52000203',desc:'ENG Data Science Institute Rev',def:'Support for Data Science Institute revenue-related activity.'},
+{code:'52000204',desc:'ENG DEAN OFF DESIGN CHALLENGE',def:'Support for the Dean\'s Office Design Challenge.'},
+{code:'52000205',desc:'ENG CU ACM',def:'Support for CU ACM student organization activity.'},
+{code:'52000206',desc:'ENG NYS Paid FMLA for Student',def:'Funding for New York State Paid FMLA costs for students.'},
+{code:'52000207',desc:'ENG CNI Fellows Backstop Supp',def:'Funding for CNI Fellows backstop support.'},
+{code:'52000208',desc:'ENG 750 CEPSR',def:'Support for 750 CEPSR-related activity.'},
+{code:'52000209',desc:'ENG Grad Electrical Eng Org',def:'Funding for Graduate Electrical Engineering Organization activity.'},
+{code:'52000210',desc:'ENG Forfeiture',def:'Support for forfeiture-related adjustments or balances.'},
+{code:'52000211',desc:'ENG PDL ENGLISH',def:'Support for PDL English activity.'},
+{code:'52000212',desc:'ENG Employee Tuition Charge',def:'Funding for employee tuition charges.'},
+{code:'52000213',desc:'ENG SFP FinancialAid MOU',def:'Funding for SFP financial aid MOU-related activity.'},
+{code:'52000214',desc:'ENG CUIT Agreement',def:'Support for CUIT agreement costs.'},
+{code:'52000215',desc:'ENG Faculty & Staff Award',def:'Funding for faculty and staff awards.'},
+{code:'52000216',desc:'ENG Eng 4 Humanity EAEE E6140',def:'Funding for Eng 4 Humanity EAEE E6140 activity.'},
+{code:'52000217',desc:'ENG PUB Faculty Research',def:'Funding for Public Affairs faculty research support.'},
+{code:'52000218',desc:'ENG PUB Faculty Excellence',def:'Funding for Public Affairs faculty excellence activity.'},
+{code:'52000219',desc:'ENG PUB Announcements',def:'Support for Public Affairs announcements.'},
+{code:'52000220',desc:'ENG PUB Columbia Magazine',def:'Funding for Public Affairs Columbia Magazine activity.'},
+{code:'52000221',desc:'ENG SPS BMEN Summer Program',def:'Support for SPS BMEN summer program.'},
+{code:'52000222',desc:'ENG MKS 3D Printing',def:'Funding for Makerspace 3D printing activity.'},
+{code:'52000223',desc:'ENG MKS Laser Cutter Consumabl',def:'Support for Makerspace laser cutter consumables.'},
+{code:'52000224',desc:'ENG MKS Textiles',def:'Funding for Makerspace textiles activity.'},
+{code:'52000225',desc:'ENG MKS Woodshop',def:'Funding for Makerspace woodshop activity.'},
+{code:'52000226',desc:'ENG MKS Metalshop',def:'Funding for Makerspace metalshop activity.'},
+{code:'52000227',desc:'ENG MKS Electronics',def:'Support for Makerspace electronics costs.'},
+{code:'52000228',desc:'ENG MKS Arts & Crafts',def:'Support for Makerspace arts and crafts activity.'},
+{code:'52000229',desc:'ENG Makerspace',def:'Funding for Makerspace operations.'},
+{code:'52000230',desc:'ENG Science of Learning Resear',def:'Support for Science of Learning research.'},
+{code:'52000231',desc:'ENG Inside Engineering',def:'Funding for Inside Engineering activity.'},
+{code:'52000232',desc:'ENG Engineering Next Generatio',def:'Support for Engineering Next Generation initiatives.'},
+{code:'52000233',desc:'ENG Engineering Speaks',def:'Funding for Engineering Speaks activity.'},
+{code:'52000234',desc:'ENG IEOR CU INFORMS CLUB',def:'Funding for IEOR CU INFORMS Club activity.'},
+{code:'52000235',desc:'ENG OAD Blue_White Gala',def:'Support for OAD Blue and White Gala.'},
+{code:'52000236',desc:'ENG OAD CEYA',def:'Support for OAD CEYA activity.'},
+{code:'52000237',desc:'ENG OAD Prospect Mtgs',def:'Funding for OAD prospect meetings.'},
+{code:'52000238',desc:'ENG OAD CEAA',def:'Support for OAD CEAA activity.'},
+{code:'52000239',desc:'ENG OAD Senior Fund',def:'Funding for OAD Senior Fund.'},
+{code:'52000240',desc:'ENG OAD Homecoming',def:'Funding for OAD Homecoming activity.'},
+{code:'52000241',desc:'ENG OAD Board of Visitors',def:'Support for OAD Board of Visitors activity.'},
+{code:'52000242',desc:'ENG OAD Parents Council_Events',def:'Support for OAD Parents Council events.'},
+{code:'52000243',desc:'ENG OAD Regional Events',def:'Funding for OAD regional events.'},
+{code:'52000244',desc:'ENG OAD Ties and Scarves',def:'Funding for OAD Ties and Scarves activity.'},
+{code:'52000245',desc:'ENG OAD Just Desserts',def:'Support for OAD Just Desserts activity.'},
+{code:'52000246',desc:'ENG OAD Young Alumni Reception',def:'Funding for OAD Young Alumni Reception.'},
+{code:'52000247',desc:'ENG OAD Grad Engineers Connect',def:'Funding for OAD Graduate Engineers Connect.'},
+{code:'52000248',desc:'ENG Research Exp for Teachers',def:'Funding for research experiences for teachers.'},
+{code:'52000249',desc:'ENG F1/10 Autonomous Club',def:'Funding for F1/10 Autonomous Club activity.'},
+{code:'52000250',desc:'ENG OAD Development Council',def:'Funding for OAD Development Council activity.'},
+{code:'52000251',desc:'ENG Columbia Venture Competiti',def:'Funding for the Columbia Venture Competition.'},
+{code:'52000252',desc:'ENG FastPitch',def:'Support for FastPitch activity.'},
+{code:'52000253',desc:'ENG Outreach Ignition Grants',def:'Support for outreach ignition grants.'},
+{code:'52000254',desc:'ENG Design Challenges',def:'Funding for Design Challenges activity.'},
+{code:'52000255',desc:'ENG ICORP',def:'Funding for I-Corps activity.'},
+{code:'52000256',desc:'ENG OSA/SPIE Club',def:'Support for OSA/SPIE Club activity.'},
+{code:'52000257',desc:'ENG Society of Women Engineers',def:'Support for Society of Women Engineers activity.'},
+{code:'52000258',desc:'ENG IEEE Club',def:'Funding for IEEE Club activity.'},
+{code:'52000259',desc:'ENG OAD Local Fundraising Even',def:'Support for OAD local fundraising events.'},
+{code:'52000260',desc:'ENG Intro to Machining',def:'Funding for Intro to Machining activity.'},
+{code:'52000261',desc:'ENG Machine Design',def:'Support for Machine Design activity.'},
+{code:'52000262',desc:'ENG OnBase Costs',def:'Funding for OnBase software or service costs.'},
+{code:'52000263',desc:'ENG OAD Alumni Rep Committee',def:'Support for OAD Alumni Representative Committee.'},
+{code:'52000264',desc:'ENG Data Science Student Counc',def:'Funding for Data Science Student Council activity.'},
+{code:'52000265',desc:'ENG Graduate Biomed Engineerin',def:'Support for Graduate Biomedical Engineering activity.'},
+{code:'52000266',desc:'ENG Graduate Elec Eng Columbia',def:'Funding for Graduate Electrical Engineering Columbia-related activity.'},
+{code:'52000267',desc:'ENG Chemical Eng Grad Org',def:'Funding for Chemical Engineering Graduate Organization activity.'},
+{code:'52000268',desc:'ENG Civil Eng & Eng Mec Grad',def:'Support for Civil Engineering & Engineering Mechanics graduate activity.'},
+{code:'52000269',desc:'ENG DIY Ventilator Challenge',def:'Support for DIY Ventilator Challenge activity.'},
+{code:'52000270',desc:'ENG Preparedness',def:'Support for preparedness-related activity.'},
+{code:'52000271',desc:'ENG DesignChallengeSummerProj2',def:'Funding for Design Challenge Summer Project 2.'},
+{code:'52000272',desc:'ENG DesignChallengeSummerProj3',def:'Funding for Design Challenge Summer Project 3.'},
+{code:'52000273',desc:'ENG DesignChallengeSummerProj4',def:'Support for Design Challenge Summer Project 4.'},
+{code:'52000274',desc:'ENG DesignChallengeSummerProj5',def:'Support for Design Challenge Summer Project 5.'},
+{code:'52000275',desc:'ENG DesignChallengeSummerProj6',def:'Support for Design Challenge Summer Project 6.'},
+{code:'52000276',desc:'ENG DesignChallengeSummerProj7',def:'Funding for Design Challenge Summer Project 7.'},
+{code:'52000277',desc:'ENG NIH RESEARCH OFFSET',def:'Funding for NIH research offset activity.'},
+{code:'52000278',desc:'ENG RESEARCH SWAP',def:'Funding for research swap activity.'},
+{code:'52000279',desc:'ENG PPE Supplies',def:'Support for PPE supplies.'},
+{code:'52000280',desc:'ENG Website Development',def:'Funding for website development.'},
+{code:'52000281',desc:'ENG DesignChallengeSummerProj1',def:'Support for Design Challenge Summer Project 1.'},
+{code:'52000282',desc:'ENG Career Placement VMOCK',def:'Support for career placement and VMock services.'},
+{code:'52000283',desc:'ENG Graders',def:'Funding for grader-related costs.'},
+{code:'52000284',desc:'ENG Tuition Deposits',def:'Funding for tuition deposits.'},
+{code:'52000285',desc:'ENG DIVHACKS',def:'Support for DivHacks activity.'},
+{code:'52000286',desc:'ENG Grad Career Education Fee',def:'Support for graduate career education fees.'},
+{code:'52000287',desc:'ENG Admissions System - SLATE',def:'Support for admissions system costs related to SLATE.'},
+{code:'52000288',desc:'ENG clearing',def:'Temporary clearing segment for miscellaneous activity.'},
+{code:'52000289',desc:'ENG Pi Day',def:'Support for Pi Day events or activity.'},
+{code:'52000290',desc:'ENG Giving Day',def:'Support for Giving Day activity.'},
+{code:'52000291',desc:'ENG Career Fairs',def:'Support for career fairs.'},
+{code:'52000292',desc:'ENG Employer Info Sessions',def:'Support for employer information sessions.'},
+{code:'52000293',desc:'ENG Alumni Talks',def:'Funding for alumni talks and engagement.'},
+{code:'52000294',desc:'ENG Industry Projects',def:'Support for industry projects.'},
+{code:'52000295',desc:'ENG Calc III TAs',def:'Support for Calc III teaching assistants.'},
+{code:'52000296',desc:'ENG Microsoft Campus Agreement',def:'Support for Microsoft Campus Agreement costs.'},
+{code:'52000297',desc:'ENG OnXpansion',def:'Funding for OnXpansion-related costs.'},
+{code:'52000298',desc:'ENG DOCUSIGN',def:'Support for DocuSign-related software costs.'},
+{code:'52000299',desc:'ENG SERVICE STIPEND',def:'Support for service stipend funding.'},
+{code:'52000300',desc:'ENG Interview Query',def:'Funding for interview query or interview software costs.'},
+{code:'52000301',desc:'ENG Travel Support Junior Fac',def:'Support for junior faculty travel.'},
+{code:'52000302',desc:'ENG PUB Multimedia',def:'Funding for Public Affairs multimedia activity.'},
+{code:'52000303',desc:'ENG COLLEGE BOWL',def:'Support for College Bowl activity.'},
+{code:'52000304',desc:'ENG CP DAVIS',def:'Support for CP Davis activity.'},
+{code:'52000305',desc:'ENG Digital Manufacturing',def:'Funding for digital manufacturing initiatives.'},
+{code:'52000306',desc:'Eng Union Exp',def:'Funding for union-related expenses.'},
+{code:'52000307',desc:'ENG Robotics Studio',def:'Funding for robotics studio activity.'},
+{code:'52000308',desc:'ENG OAD New Undergrad Welcome',def:'Support for OAD New Undergraduate Welcome.'},
+{code:'52000309',desc:'ENG OAD Annual Fund Program',def:'Funding for OAD annual fund program.'},
+{code:'52000310',desc:'ENG Barnard Balance of Trade',def:'Funding for Barnard balance-of-trade-related activity.'},
+{code:'52000311',desc:'ENG OAD Archimedes',def:'Support for OAD Archimedes activity.'},
+{code:'52000312',desc:'ENG ERC Productions',def:'Support for ERC Productions activity.'},
+{code:'52000313',desc:'ENG PROCTORING',def:'Funding for proctoring-related costs.'},
+{code:'52000314',desc:'ENG FA Start-up Grants',def:'Funding for faculty startup grants.'},
+{code:'52000315',desc:'ENG CEEM Updates',def:'Funding for CEEM updates or communications.'},
+{code:'52000316',desc:'ENG Barnard',def:'Support for Barnard-related activity or cost sharing.'},
+{code:'52000317',desc:'ENG Teachers College',def:'Support for Teachers College-related activity or cost sharing.'},
+{code:'52000318',desc:'ENG Non-CU Affiliate',def:'Support for non-Columbia affiliate-related activity.'},
+{code:'52000319',desc:'ENG Aetna Dental Benefit',def:'Support for Aetna Dental Benefit-related activity.'},
+{code:'52000320',desc:'ENG Emblem Dental',def:'Funding for Emblem Dental-related costs.'},
+{code:'52000321',desc:'ENG Columbia/Ethereum workshop',def:'Funding for Columbia/Ethereum workshop activity.'},
+{code:'52000322',desc:'ENG Fac-Stud Meal Engagement',def:'Funding for faculty-student meal engagement.'},
+{code:'52000323',desc:'ENG OAD Stewardship',def:'Support for OAD stewardship activity.'},
+{code:'52000324',desc:'ENG OAD Magill Lecture',def:'Funding for OAD Magill Lecture.'},
+{code:'52000325',desc:'ENG SEAS Manhattanville',def:'Support for SEAS Manhattanville activity.'},
+{code:'52000326',desc:'ENG CVN Immersion Activities',def:'Support for CVN immersion activities.'},
+{code:'52000327',desc:'ENG Dean\'s Research Fellows',def:'Funding for Dean\'s Research Fellows.'},
+{code:'52000328',desc:'ENG Application Fees',def:'Support for application fee activity.'},
+{code:'52000329',desc:'ENG MECHE Mentors Club',def:'Funding for the MECHE Mentors Club.'},
+{code:'52000330',desc:'ENG CSI Balloon Mission',def:'Funding for CSI Balloon Mission.'},
+{code:'52000331',desc:'ENG CSI CubeSat Mission',def:'Funding for CSI CubeSat Mission.'},
+{code:'52000332',desc:'ENG CSI Micro-G Mission',def:'Support for CSI Micro-G Mission.'},
+{code:'52000333',desc:'ENG CSI Rocketry Mission',def:'Support for CSI Rocketry Mission.'},
+{code:'52000334',desc:'ENG CSI Space Manufac Mission',def:'Funding for CSI Space Manufacturing Mission.'},
+{code:'52000335',desc:'ENG CSI Space MicroBio Mission',def:'Funding for CSI Space Microbiology Mission.'},
+{code:'52000336',desc:'ENG CSI Space Policy',def:'Support for CSI Space Policy activity.'},
+{code:'52000337',desc:'ENG CSI SUITS Mission',def:'Funding for CSI SUITS Mission.'},
+{code:'52000338',desc:'ENG CSI Outreach Mission',def:'Support for CSI Outreach Mission.'},
+{code:'52000339',desc:'ENG Class Laptop_Equip',def:'Support for classroom laptop or equipment costs.'},
+{code:'52000340',desc:'ENG MechTech Lab',def:'Funding for MechTech Lab activity.'},
+{code:'52000341',desc:'ENG KFAI',def:'Support for KFAI-related activity.'},
+{code:'52000342',desc:'ENG EWB Uganda',def:'Support for EWB Uganda activity.'},
+{code:'52000343',desc:'ENG EWB Morocco',def:'Funding for EWB Morocco activity.'},
+{code:'52000344',desc:'ENG EWB California',def:'Support for EWB California activity.'},
+{code:'52000345',desc:'ENG EWB Operations',def:'Funding for EWB operations.'},
+{code:'52000346',desc:'ENG 2284-2286 12th Ave(Fairway',def:'Support for Fairway-related facility or lease costs at 2284-2286 12th Ave.'},
+{code:'52000347',desc:'ENG Carleton Labs',def:'Funding for Carleton Labs activity.'},
+{code:'52000348',desc:'ENG CSI AQUAS Mission',def:'Support for CSI AQUAS Mission.'},
+{code:'52000349',desc:'ENG Tang Family Hall',def:'Support for Tang Family Hall activity.'},
+{code:'52000350',desc:'ENG Bridge PHD Scholar Stipend',def:'Support for Bridge PhD Scholar stipends.'},
+{code:'52000351',desc:'ENG Stellic',def:'Funding for Stellic-related services or software.'},
+{code:'52000352',desc:'ENG CampusGroups',def:'Support for CampusGroups-related services or software.'},
+{code:'52000353',desc:'ENG College Tuition Supp_Facul',def:'Funding for college tuition support for faculty.'},
+{code:'52000354',desc:'ENG K-12 Tuition SupportFacult',def:'Support for K-12 tuition support for faculty-related programs.'},
+{code:'52000355',desc:'ENG IEOR Incentive Prg',def:'Funding for IEOR incentive program activity.'},
+{code:'52000356',desc:'ENG COMS ER Pilot PHD Support',def:'Funding for COMS ER pilot PhD support.'},
+{code:'52000357',desc:'ENG VICE DEAN',def:'Support for vice dean-related activity.'},
+{code:'52000358',desc:'ENG Industrial Automation',def:'Funding for industrial automation activity.'},
+{code:'52000359',desc:'ENG DSI DIRECTOR SUPPORT',def:'Funding for DSI director support.'},
+{code:'52000360',desc:'ENG Computer Graphics & Design',def:'Funding for computer graphics and design activity.'},
+{code:'52000361',desc:'ENG M&P in Manufacturing',def:'Support for M&P in Manufacturing activity.'},
+{code:'52000362',desc:'ENG Mechatronics',def:'Support for mechatronics activity.'},
+{code:'52000363',desc:'ENG MEMS Sensors and Systems',def:'Funding for MEMS Sensors and Systems.'},
+{code:'52000364',desc:'ENG Intro to Continuous Ctrl',def:'Support for Intro to Continuous Control activity.'},
+{code:'52000365',desc:'ENG Fundamental Design',def:'Funding for fundamental design-related activity.'},
+{code:'52000366',desc:'ENG Fundamental Design Tools',def:'Funding for Fundamental Design Tools activity.'},
+{code:'52000367',desc:'ENG Quartzy Shared Allocation',def:'Support for Quartzy shared allocation costs.'},
+{code:'52000368',desc:'ENG Education and Free Tier',def:'Support for education and free-tier technology activity.'},
+{code:'52000369',desc:'ENG Columbia Startup Fellows',def:'Funding for Columbia Startup Fellows.'},
+{code:'52000370',desc:'ENG CSI Lunabotics',def:'Support for CSI Lunabotics activity.'},
+{code:'52000371',desc:'ENG ASCE Steel BRG Purchases',def:'Support for ASCE Steel Bridge purchases or competition costs.'},
+{code:'52000372',desc:'ENG Research Support',def:'General research support funding.'},
+{code:'52000373',desc:'ENG Housing Mobility Program',def:'Funding for Housing Mobility Program activity.'},
+{code:'52000374',desc:'ENG Engineering Week',def:'Support for Engineering Week events and programming.'},
+{code:'52000375',desc:'ENG Climate Week',def:'Support for Climate Week activity.'},
+{code:'52000376',desc:'ENG AI Festival and Events',def:'Funding for AI Festival and related events.'},
+{code:'52000377',desc:'ENG Sustainable Manufacturing',def:'Funding for sustainable manufacturing initiatives.'},
+{code:'52000378',desc:'ENG InfoReady',def:'Support for InfoReady-related software or services.'},
+{code:'52000379',desc:'ENG SHAPE RESIDENTIAL',def:'Support for SHAPE residential activity.'},
+{code:'52000380',desc:'ENG Course Support',def:'Funding for course support.'},
+{code:'52000381',desc:'ENG Building Energy Course',def:'Support for Building Energy Course activity.'},
+{code:'52000382',desc:'ENG Feasibility Study Leases',def:'Support for feasibility study leases.'},
+{code:'52000383',desc:'ENG Feasibility Study Rentals',def:'Funding for feasibility study rentals.'},
+{code:'52000384',desc:'ENG First Ignite',def:'Support for First Ignite activity.'},
+{code:'52000385',desc:'ENG Society of Electrical Engi',def:'Funding for Society of Electrical Engineers activity.'},
+{code:'52000386',desc:'ENG Qualtrics',def:'Support for Qualtrics-related software costs.'},
+{code:'52000387',desc:'ENG Electronic Room Support',def:'Funding for electronic room support.'},
+{code:'52000388',desc:'ENG CS3 - Centific',def:'Support for CS3 and Centific collaboration or activity.'},
+{code:'52000389',desc:'ENG CS3 NEC Labs',def:'Funding for CS3 NEC Labs activity.'},
+{code:'52000390',desc:'ENG SPOT Awards',def:'Support for spot awards.'},
+{code:'52000391',desc:'ENG Special Initiative',def:'Funding for special initiative activity.'},
+{code:'52000392',desc:'ENG CS3 NEC Corporation',def:'Support for CS3 NEC Corporation collaboration.'},
+{code:'52000393',desc:'ENG Zoom License',def:'Funding for Zoom license costs.'},
+{code:'52000394',desc:'ENG Corfu Conference 6-25',def:'Funding for Corfu Conference 6-25 activity.'},
+{code:'52000395',desc:'ENG MATLAB',def:'Support for MATLAB license or software costs.'},
+{code:'52000396',desc:'ENG Robotics Mayor Cup',def:'Funding for Robotics Mayor Cup activity.'},
+{code:'52000397',desc:'ENG Nonlinear and Adaptive',def:'Funding for nonlinear and adaptive systems activity.'},
+{code:'52000398',desc:'ENG CS3- HOK',def:'Funding for CS3 and HOK collaboration or activity.'},
+{code:'52000399',desc:'ENG Merative MarketScanHealth',def:'Support for Merative MarketScan Health-related activity.'},
+{code:'52000400',desc:'ENG Tuition Waiver_Offset',def:'Offset account for tuition waiver activity.'},
+{code:'52000401',desc:'ENG EMERGE Events',def:'Funding for EMERGE events.'},
+{code:'52000402',desc:'ENG Adv Manufacturing Process',def:'Funding for advanced manufacturing process initiatives.'},
+{code:'52000403',desc:'ENG Voluntary Retirement Prog',def:'Funding for voluntary retirement program costs.'},
+{code:'52000404',desc:'ENG Steelbridge Club Expenses',def:'Support for Steelbridge Club expenses.'},
+{code:'52000405',desc:'ENG Interchurch 306',def:'Funding related to Interchurch 306 space or activity.'},
+{code:'52000406',desc:'ENG Student Loans',def:'Support for student loan-related activity.'},
+{code:'52000407',desc:'ENG Product Realization',def:'Funding for product realization activity.'},
+{code:'52000408',desc:'ENG Rapid Prototyping for Aero',def:'Funding for rapid prototyping for aero activity.'},
+{code:'52000409',desc:'ENG Discrete Controls Systems',def:'Funding for Discrete Control Systems activity.'},
+{code:'52000410',desc:'ENG CCAE/IEEE Symposium (SAES)',def:'Support for CCAE/IEEE Symposium activity.'},
+{code:'52000411',desc:'ENG API USAGE',def:'Support for API usage costs.'},
+{code:'52000412',desc:'ENG Graduate Design',def:'Funding for graduate design activity.'},
+{code:'52000413',desc:'ENG CS3 Participant Support',def:'Funding for CS3 participant support.'},
+{code:'52000414',desc:'ENG CS3 Senior Personnel',def:'Support for CS3 senior personnel.'}
+]}
+};
+let activeRef=null,activeRefCat={};
+function handleRefTileClick(key){
+const tileEl=document.getElementById('tile-'+key);
+const isOpening=activeRef!==key;
+if(isOpening){
+tileEl.style.animation='none';
+void tileEl.offsetWidth;
+tileEl.style.animation='refTilePop 0.5s cubic-bezier(0.34, 1.56, 0.64, 1) both';
+}
+toggleRef(key);
+}
+function toggleRef(key){
+const panel=document.getElementById('ref-panel');
+const tiles=['accounts','departments','initiatives','segments'];
+if(activeRef===key){activeRef=null;panel.style.display='none';tiles.forEach(k=>{const el=document.getElementById('tile-'+k);if(el){el.style.borderColor='transparent';el.style.background='var(--bg-secondary)';el.style.boxShadow='';el.classList.remove('active');}});return;}
+activeRef=key;
+tiles.forEach(k=>{const el=document.getElementById('tile-'+k);if(!el)return;if(k===key){el.style.borderColor='var(--cu-blue, #4a90d9)';el.style.background='var(--bg)';el.classList.add('active');}else{el.style.borderColor='transparent';el.style.background='var(--bg-secondary)';el.classList.remove('active');}});
+panel.style.display='block';
+if(key==='departments'){renderDeptTree();return;}
+if(!activeRefCat[key])activeRefCat[key]='All';
+const d=REF_DATA[key];
+const tileEl=document.getElementById('tile-'+key);
+if(tileEl)tileEl.style.borderColor=d.color;
+renderRefPanel(key);
+}
+// ── DEPARTMENT TREE ──
+var deptTree={"ENG Engineering":{"ENG Administration":{"ENG General Admin (52010XX)":[["5201101","ENG General"]],"ENG Administration (52020XX)":[["5202102","ENG Dean's Office"],["5202103","ENG Communications"],["5202104","ENG Strategic Initiatives"],["5202105","ENG CVN"],["5202106","ENG Advancement"],["5202107","ENG Faculty Affairs"],["5202108","ENG Finance & Admin"],["5202109","ENG Graduate Student Services"],["5202110","ENG Human Resources"],["5202111","ENG Prof & Executive Prgms"],["5202112","ENG Research Admin"],["5202113","ENG Undergraduate Affairs"],["5202114","ENG Facilities"],["5202115","ENG Information Technology"],["5202116","ENG Office of Academic Program"]]},"ENG Academic Departments":{"APAM — Applied Physics & Applied Math (52100XX)":[["5210101","ENG APAM General"],["5210102","ENG APAM Faculty"],["5210104","ENG APAM Research"],["5210105","ENG APAM Centers"]],"MSAE — Materials Science (52102XX)":[["5210201","ENG MSAE General"],["5210202","ENG MSAE Faculty"],["5210204","ENG MSAE Research"],["5210205","ENG MSAE Centers"]],"CHEN — Chemical Engineering (52110XX)":[["5211101","ENG CHEN General"],["5211102","ENG CHEN Faculty"],["5211104","ENG CHEN Research"],["5211105","ENG CHEN Centers"]],"CEEM — Civil Engineering & Engineering Mechanics (52120XX)":[["5212101","ENG CEEM General"],["5212102","ENG CEEM Faculty"],["5212104","ENG CEEM Research"],["5212105","ENG CEEM Centers"]],"COMS — Computer Science (52130XX)":[["5213101","ENG COMS General"],["5213102","ENG COMS Faculty"],["5213104","ENG COMS Research"],["5213105","ENG COMS Centers"]],"ELEN — Electrical Engineering (52140XX)":[["5214101","ENG ELEN General"],["5214102","ENG ELEN Faculty"],["5214104","ENG ELEN Research"],["5214105","ENG ELEN Centers"]],"IEOR — Industrial Engineering & Operations Research (52150XX)":[["5215101","ENG IEOR General"],["5215102","ENG IEOR Faculty"],["5215104","ENG IEOR Research"],["5215105","ENG IEOR Centers"]],"MECE — Mechanical Engineering (52160XX)":[["5216101","ENG MECE General"],["5216102","ENG MECE Faculty"],["5216104","ENG MECE Research"],["5216105","ENG MECE Centers"]],"EAEE — Earth & Environmental Engineering (52170XX)":[["5217101","ENG EAEE General"],["5217102","ENG EAEE Faculty"],["5217104","ENG EAEE Research"],["5217105","ENG EAEE Centers"]],"BMEN — Biomedical Engineering (52180XX)":[["5218101","ENG BMEN General"],["5218102","ENG BMEN Faculty"],["5218104","ENG BMEN Research"],["5218105","ENG BMEN Centers"],["5218201","Prof Vunjak-Novakovic Lab"],["5218202","Prof Elisa Konofagou Lab"],["5218203","Prof Kam Leong Lab"],["5218204","Prof Sam Sia Lab"],["5218205","Prof Tal Danino Lab"],["5218206","Prof Arinzeh Lab"],["5218207","Santiago Correa Lab"],["5218208","Nuttida Rungratsameeta Lab"],["5218209","Prof Christoph Juchem Lab"],["5218210","Prof Joshua Jacobs Lab"],["5218211","Prof Qi Wang Lab"],["5218212","Prof Paul Sajda Lab"],["5218213","Prof Sanja Vickovic Lab"],["5218214","Prof Ke Cheng Lab"],["5218215","Prof Grace McIlvain"],["5218216","Prof Clark Hung Lab"],["5218217","Prof Elizabeth Hillman Lab"],["5218218","Prof Elham Azizi Lab"]]},"ENG Centers & Institutes":{"CNI & CCLS (52601XX–52602XX)":[["5260101","ENG CNI General"],["5260102","ENG CNI Academic RO"],["5260104","ENG CNI Research"],["5260201","ENG CCLS General"],["5260202","ENG CCLS Academic RO"],["5260204","ENG CCLS Research"]],"APAM GISS & Data Science (52603XX–52604XX)":[["5260301","ENG APAM GISS General"],["5260302","ENG APAM GISS Academic RO"],["5260303","ENG APAM GISS Research"],["5260401","ENG DATA SCIENCE General"],["5260402","ENG DATA SCIENCE Academic RO"],["5260404","ENG DATA SCIENCE Research"]],"Innovation Centers (52605XX)":[["5260501","ENG LEAP Center"],["5260502","ENG Center for Smart Streetscapes"],["5260503","ENG DREAM Sports AI Innovation"],["5260504","ENG Advanced Electrification"],["5260505","ENG Columbia Fusion Research Ctr"],["5260506","ENG CU Ethereum Research Center"]]}}};
+var deptState={division:null,subdivision:null};
+function renderDeptTree(){
+const panel=document.getElementById('ref-panel');
+const school=Object.keys(deptTree)[0];
+const divisions=Object.keys(deptTree[school]);
+const selDiv=deptState.division;const selSub=deptState.subdivision;
+const divPills=divisions.map(d=>`<div onclick="deptSelectDiv('${d.replace(/'/g,"\\'")}')" style="padding:10px 16px;border-radius:8px;border:1.5px solid ${selDiv===d?'#4a90d9':'var(--border)'};background:${selDiv===d?'rgba(74,144,217,0.1)':'var(--bg-secondary)'};cursor:pointer;transition:all .15s;font-size:13px;font-weight:${selDiv===d?'700':'500'};color:${selDiv===d?'#4a90d9':'var(--text-primary)'};display:flex;align-items:center;gap:8px;"><span style="font-size:16px;">${d.includes('Admin')?'🏛️':d.includes('Academic')?'🎓':'🔬'}</span><span>${d}</span>${selDiv===d?'<span style="margin-left:auto;color:#4a90d9;font-size:10px;">▼</span>':''}</div>`).join('');
+let subPillsHTML='';
+if(selDiv){const subs=Object.keys(deptTree[school][selDiv]);subPillsHTML=`<div style="margin-top:14px;"><div style="font-size:11px;font-weight:700;letter-spacing:.07em;color:var(--text-secondary);text-transform:uppercase;margin-bottom:8px;">Select Sub-Division within <span style="color:#4a90d9;">${selDiv}</span></div><div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:8px;">${subs.map(s=>`<div onclick="deptSelectSub('${s.replace(/'/g,"\\'").replace(/"/g,'&quot;')}')" style="padding:8px 10px;border-radius:8px;border:1.5px solid ${selSub===s?'#4a90d9':'var(--border)'};background:${selSub===s?'rgba(74,144,217,0.1)':'var(--bg-secondary)'};cursor:pointer;transition:all .15s;font-size:12px;font-weight:${selSub===s?'700':'400'};color:${selSub===s?'#4a90d9':'var(--text-primary)'};text-align:center;line-height:1.4;">${s}</div>`).join('')}</div></div>`;}
+let resultsHTML='';
+if(selDiv&&selSub&&deptTree[school][selDiv][selSub]){const depts=deptTree[school][selDiv][selSub];resultsHTML=`<div style="margin-top:16px;border-radius:var(--radius-md);overflow:hidden;border:0.5px solid var(--border);"><div style="background:#003b71;padding:8px 14px;font-size:11px;font-weight:700;letter-spacing:.07em;color:#fff;text-transform:uppercase;">${depts.length} Department${depts.length>1?'s':''} — ${selSub}</div><table style="width:100%;border-collapse:collapse;font-size:13px;"><thead><tr style="background:var(--bg-secondary);border-bottom:0.5px solid var(--border);"><th style="text-align:left;padding:8px 14px;color:var(--text-secondary);font-weight:600;font-size:11px;letter-spacing:.04em;">DEPT CODE</th><th style="text-align:left;padding:8px 14px;color:var(--text-secondary);font-weight:600;font-size:11px;letter-spacing:.04em;">DEPARTMENT NAME</th></tr></thead><tbody>${depts.map(([code,name],i)=>`<tr style="background:${i%2===0?'var(--bg)':'var(--bg-secondary)'};border-bottom:0.5px solid var(--border);cursor:pointer;" onclick="copyDeptCode('${code}')" title="Click to copy ${code}"><td style="padding:10px 14px;font-family:var(--font-mono);font-weight:700;color:#4a90d9;font-size:13px;white-space:nowrap;">${code}</td><td style="padding:10px 14px;color:var(--text-primary);font-size:13px;">${name}</td></tr>`).join('')}</tbody></table></div><div style="font-size:11px;color:var(--text-tertiary);margin-top:8px;">💡 Click any row to copy the department code</div>`;}
+panel.innerHTML=`<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;"><div><div style="font-size:14px;font-weight:700;color:var(--text-primary);">ENG Department Hierarchy</div><div style="font-size:12px;color:var(--text-secondary);margin-top:2px;">School: <strong style="color:#4a90d9;">ENG Engineering (520000X)</strong> · 92 departments · Select a division to explore</div></div>${(selDiv||selSub)?`<button onclick="deptReset()" style="font-size:11px;padding:4px 12px;border-radius:6px;border:0.5px solid var(--border-secondary);background:var(--bg-secondary);color:var(--text-secondary);cursor:pointer;font-family:var(--font-sans);">↺ Reset</button>`:''}</div><div style="display:flex;flex-direction:column;gap:8px;">${divPills}</div>${subPillsHTML}${resultsHTML}`;
+}
+function deptSelectDiv(div){if(deptState.division===div){deptState.division=null;deptState.subdivision=null;}else{deptState.division=div;deptState.subdivision=null;}renderDeptTree();}
+function deptSelectSub(sub){deptState.subdivision=deptState.subdivision===sub?null:sub;renderDeptTree();}
+function deptReset(){deptState={division:null,subdivision:null};renderDeptTree();}
+function copyDeptCode(code){if(navigator.clipboard){navigator.clipboard.writeText(code).then(()=>{const tip=document.createElement('div');tip.textContent='✓ Copied '+code;tip.style.cssText='position:fixed;bottom:24px;right:24px;background:#4caf82;color:#fff;padding:8px 16px;border-radius:8px;font-size:13px;font-weight:600;z-index:9999;font-family:IBM Plex Sans,sans-serif;';document.body.appendChild(tip);setTimeout(()=>tip.remove(),2000);});}}
+function renderRefPanel(key){
+const panel=document.getElementById('ref-panel');
+const d=REF_DATA[key];
+const cur=activeRefCat[key]||'All';
+const filtered=cur==='All'?d.items:d.items.filter(i=>i.cat===cur);
+const hasC=d.categories&&d.categories.length>0;
+const hasCatCol=filtered.some(i=>i.cat);
+const catBtns=hasC?`<div style="margin-bottom:12px;"><span style="font-size:12px;color:var(--text-secondary);">Filter: </span><div style="display:inline-flex;flex-wrap:wrap;gap:6px;margin-top:6px;"><button onclick="setRefCat('${key}','All')" style="font-size:12px;padding:5px 10px;border-radius:20px;border:0.5px solid var(--border-secondary);cursor:pointer;background:${cur==='All'?'#deeef9':'transparent'};color:${cur==='All'?'#185FA5':'var(--text-secondary)'};">All</button>${d.categories.map(cat=>`<button onclick="setRefCat('${key}','${cat.replace(/'/g,"&apos;")}')" style="font-size:12px;padding:5px 10px;border-radius:20px;border:0.5px solid var(--border-secondary);cursor:pointer;background:${cur===cat?'#deeef9':'transparent'};color:${cur===cat?'#185FA5':'var(--text-secondary)'};">${cat}</button>`).join('')}</div></div>`:'';
+const rows=filtered.map((item,i)=>`<tr style="background:${i%2===0?'var(--bg)':'var(--bg-secondary)'};">
+<td style="font-family:var(--font-mono);font-size:12px;font-weight:600;padding:10px 10px 10px 0;white-space:nowrap;vertical-align:top;">${item.code}</td>
+<td style="font-size:12px;font-weight:500;padding:10px 10px;white-space:normal;word-break:break-word;vertical-align:top;max-width:180px;">${item.desc}</td>
+${hasCatCol?`<td style="font-size:11px;padding:10px 10px;white-space:normal;word-break:break-word;vertical-align:top;max-width:140px;">${item.cat||''}</td>`:''}
+<td style="font-size:12px;color:var(--text-secondary);padding:10px 10px;word-break:break-word;white-space:normal;vertical-align:top;max-width:300px;line-height:1.5;">${item.def||''}</td>
+</tr>`).join('');
+panel.innerHTML=`${catBtns}<div style="font-size:13px;font-weight:500;margin-bottom:10px;">${d.label}</div><div style="overflow-x:auto;border-radius:var(--radius-md);"><table style="width:100%;border-collapse:collapse;font-size:12px;"><thead><tr style="background:#003b71;"><th style="text-align:left;padding:8px;color:#fff;font-weight:500;">${d.col1}</th><th style="text-align:left;padding:8px;color:#fff;font-weight:500;">${d.col2}</th>${hasCatCol?'<th style="text-align:left;padding:8px;color:#fff;font-weight:500;">Category</th>':''}<th style="text-align:left;padding:8px;color:#fff;font-weight:500;">Definition</th></tr></thead><tbody>${rows}</tbody></table></div>`;
+}
+function setRefCat(key,cat){activeRefCat[key]=cat;renderRefPanel(key);}
+const COLORS=[
+{bg:'#deeef9',text:'#0C447C'},{bg:'#d6f0e7',text:'#085041'},
+{bg:'#e5e4fd',text:'#3C3489'},{bg:'#fae9c8',text:'#633806'},
+{bg:'#deefd3',text:'#27500A'},{bg:'#f8e4dc',text:'#712B13'},
+{bg:'#f6dce8',text:'#72243E'},{bg:'#eceae2',text:'#444441'},
+{bg:'#deeef9',text:'#0C447C'},{bg:'#d6f0e7',text:'#085041'},
+{bg:'#e5e4fd',text:'#3C3489'}
+];
+const FIELDS=[
+{id:'BU',name:'GL Business Unit',len:5,code:'COLUM',desc:"<strong>Question answered:</strong> <em>Whose books does this financial transaction live in?</em><br><br>The GL Business Unit tells ARC which legal entity's financial records this transaction belongs to. For almost everything in Columbia Engineering, the GL Business Unit is: <strong>COLUM</strong> (Columbia University).<br><br><div style='font-size:12px;color:var(--text-secondary);line-height:1.9;margin-bottom:12px;'><em>Note: GL Business Units can be either:</em><br><strong style='color:var(--text-primary);'>Consolidated</strong><em> &nbsp;—&nbsp; University controlled</em><br><strong style='color:var(--text-primary);'>Non-Consolidated</strong><em> &nbsp;—&nbsp; affiliated but legally separate</em></div><div style='margin-bottom:4px;font-size:12px;font-weight:500;color:var(--text-primary);'>Common Business Units</div><div style='overflow-x:auto;border-radius:var(--radius-md);border:0.5px solid var(--border);'><table style='width:100%;border-collapse:collapse;font-size:12px;'><thead><tr style='background:#003b71;'><th style='text-align:left;padding:7px 10px;color:#fff;font-weight:500;'>Code</th><th style='text-align:left;padding:7px 10px;color:#fff;font-weight:500;'>Entity</th><th style='text-align:left;padding:7px 10px;color:#fff;font-weight:500;'>Type</th></tr></thead><tbody><tr style='background:var(--bg);'><td style='font-family:var(--font-mono);font-weight:600;padding:8px 10px;'>COLUM</td><td style='padding:8px 10px;'>Columbia University</td><td style='padding:8px 10px;color:var(--text-secondary);'>Consolidated</td></tr><tr style='background:var(--bg-secondary);'><td style='font-family:var(--font-mono);font-weight:600;padding:8px 10px;'>AGENC</td><td style='padding:8px 10px;'>Other Agencies</td><td style='padding:8px 10px;color:var(--text-secondary);'>Non-Consolidated</td></tr><tr style='background:var(--bg);'><td style='font-family:var(--font-mono);font-weight:600;padding:8px 10px;'>KNIGH</td><td style='padding:8px 10px;'>Knight First Amendment Inst</td><td style='padding:8px 10px;color:var(--text-secondary);'>Consolidated</td></tr><tr style='background:var(--bg-secondary);'><td style='font-family:var(--font-mono);font-weight:600;padding:8px 10px;'>CUHCI</td><td style='padding:8px 10px;'>Columbia University Healthcare</td><td style='padding:8px 10px;color:var(--text-secondary);'>Consolidated</td></tr></tbody></table></div><br><a href='arc_business_units.pdf' target='_blank' style='display:inline-flex;align-items:center;gap:6px;margin-top:4px;font-size:12px;color:#185FA5;text-decoration:none;font-weight:500;padding:5px 11px;border-radius:6px;border:1px solid #185FA5;background:#deeef9;transition:all 0.2s;' onmouseover=\"this.style.background='#c5def5'\" onmouseout=\"this.style.background='#deeef9'\"><svg xmlns='http://www.w3.org/2000/svg' width='13' height='13' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z'></path><polyline points='14 2 14 8 20 8'></polyline></svg>View Complete List of ARC Business Units</a>",example:'COLUM',exampleLabel:'Columbia University',hideExample:true},
+{id:'ACCT',name:'Account',len:5,code:'61405',desc:'Arguably the most important ChartField — it answers: <em>what exactly is being purchased or recorded?</em> Every natural account is a 5-digit code describing the transaction (e.g., Office Supplies, Lab Supplies, Photography Services). The first digit — <strong style="display:inline-flex;width:18px;height:18px;border-radius:50%;background:#003b71;color:#fff;font-size:10px;align-items:center;justify-content:center;vertical-align:middle;">1</strong> through <strong style="display:inline-flex;width:18px;height:18px;border-radius:50%;background:#003b71;color:#fff;font-size:10px;align-items:center;justify-content:center;vertical-align:middle;">7</strong> — tells you which bucket the transaction falls into:',example:'61405',exampleLabel:'Office supplies',buckets:true},
+{id:'DEPT',name:'Department',len:7,code:'5202102',desc:'<strong>Question answered:</strong> <em>Which academic or administrative unit owns this transaction?</em><br><br>The <strong>Department</strong> chartfield identifies the <strong>school, department, center, or research unit</strong> responsible for the activity. ENG codes start with <strong>52</strong> and are 7 characters long.',example:'5202102',exampleLabel:"ENG Dean's Office"},
+{id:'PCBU',name:'PC Business Unit',len:5,code:'GENRL',desc:'<strong>Question answered:</strong> <em>What type of funding source is paying for this transaction?</em><br><br>The <strong>PC Business Unit</strong> indicates where the funding comes from.<br><br><strong>GENRL</strong> – General/Unrestricted (University funds or gifts)<br><strong>SPONS</strong> – Sponsored (Gov or Private external funding)<br><strong>CAPTL</strong> – Capital projects',example:'GENRL',exampleLabel:'General / Unrestricted funding'},
+{id:'PROJ',name:'Project',len:8,code:'UR012345',desc:'<strong>Question answered:</strong> <em>Which specific project or award is this transaction tied to?</em><br><br>A <strong>Project</strong> is a temporary initiative, or area of research, created for a specific purpose over a defined period of time.<br><br>A <strong>Project Number</strong> is assigned to track all financial activity associated with that project.<br><br><strong>Project Number Structure:</strong> Project numbers are 8 characters long and follow a standard alphanumeric format.<br>• First 2 characters = letters identifying the project type<br>• Remaining 6 characters = numeric<br><br><strong>Project type prefixes:</strong><br><div style="display:flex;flex-direction:column;gap:6px;margin:10px 0;"><div><span style="background:#deeef9;color:#0C447C;border-radius:4px;padding:1px 7px;font-weight:500;font-family:var(--font-mono);">UR</span> Unrestricted Project</div><div><span style="background:#deeef9;color:#0C447C;border-radius:4px;padding:1px 7px;font-weight:500;font-family:var(--font-mono);">GG</span> Government Grant</div><div><span style="background:#deeef9;color:#0C447C;border-radius:4px;padding:1px 7px;font-weight:500;font-family:var(--font-mono);">PG</span> Private Grant</div><div><span style="background:#deeef9;color:#0C447C;border-radius:4px;padding:1px 7px;font-weight:500;font-family:var(--font-mono);">GT</span> Gift</div><div><span style="background:#deeef9;color:#0C447C;border-radius:4px;padding:1px 7px;font-weight:500;font-family:var(--font-mono);">EN</span> Endowment</div><div><span style="background:#deeef9;color:#0C447C;border-radius:4px;padding:1px 7px;font-weight:500;font-family:var(--font-mono);">CP</span> Capital Project</div></div><br><strong>Important:</strong> <em>The PC Business Unit must align with the Project Number prefix.</em>',example:'UR012345',exampleLabel:'Unrestricted project'},
+{id:'ACT',name:'Activity',len:2,code:'01',desc:'<strong>Question answered:</strong> <em>Which part or scope of the overall project is this expense for?</em><br><br>The <strong>Activity</strong> chartfield is a (2) character length value used to organize and track different scopes of work <strong><em>within the same project</em></strong>.<br><br><strong>How Activities Are Used at Columbia</strong><br><br>The Project holds the <strong>full ($) award</strong>. A sponsor may award a PI <strong>$100 million</strong> under one project number, with work divided across faculty, research aims, or functional areas. Separate <strong>Activity</strong> values track each scope while keeping all expenses under one project.<br><br>Each Activity helps identify a specific portion of the project, such as:<br>• the lead PI\'s work<br>• a faculty collaborator\'s portion of the project<br>• a distinct research aim or deliverable<br>• a functional area such as laboratory work, modeling, or field research<br><br><strong>Example Activity Structure:</strong><br>• Activity 01 – Main PI: Project leadership<br>• Activity 02 – Faculty collaborator: Computational modeling<br>• Activity 03 – Faculty collaborator: Laboratory experiments<br>• Activity 04 – Faculty collaborator: Field studies',example:'01',exampleLabel:'Main PI — Project leadership'},
+{id:'INIT',name:'Initiative',len:5,code:'29214',desc:'<strong>Question answered:</strong> <em>What Columbia Engineering school-wide purpose does this activity support? (faculty recruitment, student support, etc)</em><br><br>The <strong>Initiative</strong> chartfield categorizes transactions by <strong>institutional function</strong>. <br><br>Every Initiative code is 5 characters. The first digit indicates the category:<br><br><div style="display:flex;flex-direction:column;gap:8px;"><div><span style="background:#fae9c8;color:#633806;border-radius:4px;padding:1px 7px;font-weight:500;">2XXXX</span> Administration Related (ex: 29214 - ENG Dept General Operations)</div><div><span style="background:#d6f0e7;color:#085041;border-radius:4px;padding:1px 7px;font-weight:500;">4XXXX</span> Education Related (ex: 41809 - ENG Undergraduate Academic)</div><div><span style="background:#e5e4fd;color:#3C3489;border-radius:4px;padding:1px 7px;font-weight:500;">6XXXX</span> Research Related (ex: 60908 - ENG Specific Research)</div></div><br><br>Click a category to see the most commonly used initiatives:',example:'29214',exampleLabel:'ENG General Department Operations',initCategories:true,noExample:true},
+{id:'SEG',name:'Segment',len:8,code:'52000167',desc:'<strong>Question answered:</strong> <em>Who or what is this activity specifically associated with? Used to provide more detailed information about the expense such as a uni, a student group, a dept event, etc.</em><br><br>The <strong>Segment</strong> chartfield is used to track components of academic programs or business activities, often:<br>• A person (Uni)<br>• A role (52000069 - ENG Masters)<br>• A specific item or function (52000128 - ENG Lab Refresher)<br><br><strong>Note:</strong> Segment values can vary in character length from (3-8) characters',example:'52000167',exampleLabel:'ENG Staff General'}
+];
+const SCENARIOS=[
+{label:'Dept. Operating Expense',desc:"An office supply purchase from the ENG Dean's Office operating budget.",cs:'COLUM · 61405 · 5202102 · GENRL · UR012345 · 01 · 29214 · 52000167'},
+{label:'NSF Grant Purchase',desc:"Buying lab supplies charged to an NSF research grant in a Columbia Engineering department.",cs:'COLUM · 61500 · 5201104 · SPONS · GG012345 · 01 · 60908 · 52000167'},
+{label:'Gift Fund Expense',desc:"Spending from a donor gift fund to support graduate student fellowships in Columbia Engineering.",cs:'COLUM · 61405 · 5202102 · GENRL · GT012345 · 01 · 29214 · 52000167'},
+{label:'Capital Project',desc:"Construction-related expense for a lab renovation at Mudd Hall, tracked to a capital project.",cs:'COLUM · 61405 · 5202102 · CAPTL · CP012345 · 01 · 29214 · 52000167'}
+];
+let activeField=null,activeScenario=null;
+function renderPills(){
+const bar=document.getElementById('pills-bar');bar.innerHTML='';
+FIELDS.forEach((f,i)=>{const c=COLORS[i];const div=document.createElement('div');div.className='cf-pill'+(activeField===i?' active':'');div.innerHTML=`<div class="cf-code" style="background:${c.bg};color:${c.text};">${f.code}</div><div class="cf-label">${f.name}</div>`;div.onclick=(e)=>{const wasActive=activeField===i;activeField=wasActive?null:i;if(!wasActive)pop(e.currentTarget);renderPills();renderDetail();};bar.appendChild(div);});
+}
+function getBucketsHTML(){return `<div style="margin-top:14px;"><div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:10px;"><div class="bcard"><div class="bhead"><div class="bnum">1</div><div class="btitle">Assets</div><div class="bsub">Resources owned by the institution</div></div><div class="bdiv"><span class="mono">13020 — Government Collected AR</span></div></div><div class="bcard"><div class="bhead"><div class="bnum">2</div><div class="btitle">Liabilities</div><div class="bsub">Obligations owed by the institution</div></div><div class="bdiv"><span class="mono">20550 — Accrued Expenses</span></div></div><div class="bcard"><div class="bhead"><div class="bnum">3</div><div class="btitle">Fund Balances</div><div class="bsub">Net position and equity accounts</div></div><div class="bdiv"><span class="mono">3000 — Net Assets</span></div></div><div class="bcard"><div class="bhead"><div class="bnum">4</div><div class="btitle">Revenue</div><div class="bsub">Income and funding received</div></div><div class="bdivv"><span class="mono">4000 — Tuition</span><span class="mono">40510 — Application Fees</span><span class="mono">41000 — Government Revenue - Direct</span><span class="mono">41100 — Government Revenue - F&amp;A</span></div></div><div class="bcard"><div class="bhead"><div class="bnum">5</div><div class="btitle">Salaries &amp; Fringe</div><div class="bsub">Compensation and benefits costs</div></div><div class="bdivv"><span class="mono">53300 — Officer of Administration</span><span class="mono">50010 — Prof (Tenured)</span><span class="mono">52220 — Postdoc Research Scientist - FT</span></div></div><div class="bcard"><div class="bhead"><div class="bnum">6</div><div class="btitle">OTPS</div><div class="bsub">Other Than Personal Services</div></div><div class="bdivv"><span class="mono">61410 — Office Supplies</span><span class="mono">64350 — Meetings &amp; Events</span><span class="mono">61500 — Lab Supplies - General</span><span class="mono">64505 — Consultants - General</span></div></div><div class="bcard" style="grid-column:1/-1;"><div class="bhead"><div class="bnum">7</div><div class="btitle">Internal Transfers</div><div class="bsub">Movements between internal accounts</div></div><div class="bdiv"><span class="mono">75400 — IU General Fund Transfer</span></div></div></div></div>`;}
+function renderDetail(){
+const panel=document.getElementById('detail-panel');const hint=document.getElementById('hint-txt');
+if(activeField===null){panel.style.display='none';hint.style.display='block';return;}
+hint.style.display='none';panel.style.display='block';
+const f=FIELDS[activeField];const c=COLORS[activeField];
+const bucketsHTML=f.buckets?getBucketsHTML():'';
+panel.innerHTML=`<div class="detail-header"><span class="detail-badge" style="background:${c.bg};color:${c.text};">${f.id}</span><span class="detail-fieldname">${f.name}</span><span class="detail-len">${f.len} chars</span></div><div class="detail-desc">${f.desc}</div>${bucketsHTML}${(f.buckets||f.noExample||f.hideExample)?'':` <div class="detail-example"><span class="example-val" style="background:${c.bg};color:${c.text};">${f.example}</span><span>${f.exampleLabel}</span></div>`}${f.initCategories?`<div style="margin-top:16px;"><p style="font-size:12px;color:var(--text-secondary);margin-bottom:8px;">Click a category to see the most commonly used initiatives:</p><div style="display:flex;gap:8px;flex-wrap:wrap;"><button class="tab-btn" id="init-btn-admin" onclick="pop(this);toggleInitCat('admin')" style="font-size:12px;padding:5px 12px;border-color:#854F0B;color:#854F0B;background:#fae9c8">Administration (2XXXX) ↓</button><button class="tab-btn" id="init-btn-edu" onclick="pop(this);toggleInitCat('edu')" style="font-size:12px;padding:5px 12px;border-color:#0F6E56;color:#0F6E56;background:#d6f0e7">Education (4XXXX) ↓</button><button class="tab-btn" id="init-btn-res" onclick="pop(this);toggleInitCat('res')" style="font-size:12px;padding:5px 12px;border-color:#534AB7;color:#534AB7;background:#e5e4fd">Research (6XXXX) ↓</button></div><div id="init-cat-panel" style="display:none;margin-top:10px;overflow-x:auto;border-radius:var(--radius-md);border:0.5px solid var(--border);"></div></div>`:''}`;
+}
+let activeInitCat=null;
+function toggleInitCat(cat){
+const panel=document.getElementById('init-cat-panel');
+const btnIds={admin:'init-btn-admin',edu:'init-btn-edu',res:'init-btn-res'};
+const prefixes={admin:'2',edu:'4',res:'6'};
+if(activeInitCat===cat){activeInitCat=null;panel.style.display='none';Object.values(btnIds).forEach(id=>{const b=document.getElementById(id);if(b)b.textContent=b.textContent.replace('↑','↓');});return;}
+activeInitCat=cat;
+Object.entries(btnIds).forEach(([k,id])=>{const b=document.getElementById(id);if(!b)return;b.textContent=b.textContent.replace('↑','↓');if(k===cat)b.textContent=b.textContent.replace('↓','↑');});
+const items=REF_DATA.initiatives.items.filter(i=>i.code.startsWith(prefixes[cat]));
+const rows=items.map((item,i)=>`<tr style="background:${i%2===0?'var(--bg)':'var(--bg-secondary)'};">
+<td style="font-family:var(--font-mono);font-size:12px;font-weight:500;padding:6px 10px 6px 8px;white-space:nowrap;">${item.code}</td>
+<td style="font-size:12px;padding:6px 10px;white-space:nowrap;">${item.desc}</td>
+<td style="font-size:12px;padding:6px 8px;">${item.def}</td>
+</tr>`).join('');
+panel.innerHTML=`<table style="width:100%;border-collapse:collapse;"><thead><tr style="background:#003b71;"><th style="text-align:left;padding:7px 8px;color:#fff;font-weight:500;font-size:12px;">Initiative</th><th style="text-align:left;padding:7px 8px;color:#fff;font-weight:500;font-size:12px;">Description</th><th style="text-align:left;padding:7px 8px;color:#fff;font-weight:500;font-size:12px;">Definition</th></tr></thead><tbody>${rows}</tbody></table>`;
+panel.style.display='block';
+}
+function renderScenarioTabs(){
+const tabs=document.getElementById('scenario-tabs');tabs.innerHTML='';
+SCENARIOS.forEach((s,i)=>{const btn=document.createElement('button');btn.className='tab-btn'+(activeScenario===i?' active':'');btn.textContent=s.label;btn.onclick=(e)=>{pop(e.currentTarget);activeScenario=activeScenario===i?null:i;renderScenarioTabs();renderScenario();};tabs.appendChild(btn);});
+}
+function renderScenario(){
+const csEl=document.getElementById('scenario-cs');const descEl=document.getElementById('scenario-desc');
+if(activeScenario===null){csEl.style.display='none';descEl.style.display='none';return;}
+const s=SCENARIOS[activeScenario];
+const span=document.createElement('span');span.style.flex='1';span.textContent=s.cs;
+const btn=document.createElement('button');btn.textContent='Copy';btn.className='tab-btn';btn.style.cssText='margin-left:12px;font-size:11px;padding:3px 10px;flex-shrink:0;';
+btn.onclick=()=>{navigator.clipboard.writeText(s.cs).then(()=>{btn.textContent='Copied!';btn.style.color='#185FA5';setTimeout(()=>{btn.textContent='Copy';btn.style.color='';},1500);});};
+csEl.innerHTML='';csEl.appendChild(span);csEl.appendChild(btn);
+csEl.style.display='flex';csEl.style.alignItems='center';
+descEl.style.display='block';descEl.textContent=s.desc;
+}
+const SEARCH_INDEX=(()=>{const idx=[];Object.entries(REF_DATA).forEach(([type,d])=>{d.items.forEach(item=>{idx.push({type,typeName:d.label,code:item.code,desc:item.desc,cat:item.cat||''});});});return idx;})();
+function runSearch(){
+const q=document.getElementById('search-input').value.trim().toLowerCase();
+const panel=document.getElementById('search-results');
+if(!q){panel.style.display='none';return;}
+const hits=SEARCH_INDEX.filter(i=>i.code.toLowerCase().includes(q)||i.desc.toLowerCase().includes(q)||i.cat.toLowerCase().includes(q)).slice(0,12);
+if(!hits.length){panel.style.display='block';panel.innerHTML='<div style="padding:14px 16px;font-size:13px;color:var(--text-secondary);">No results for "<strong>'+q+'</strong>"</div>';return;}
+panel.style.display='block';
+panel.innerHTML=`<div style="padding:8px 14px;font-size:11px;color:var(--text-tertiary);border-bottom:0.5px solid var(--border);">${hits.length} result${hits.length!==1?'s':''} for "<strong style="color:var(--text-primary);">${q}</strong>"</div>`+hits.map((h,i)=>`<div style="padding:10px 14px;border-bottom:0.5px solid var(--border);display:flex;gap:12px;align-items:baseline;background:${i%2===0?'var(--bg)':'var(--bg-secondary)'};">
+<span style="font-family:var(--font-mono);font-size:12px;font-weight:600;min-width:68px;flex-shrink:0;">${h.code}</span>
+<span style="font-size:13px;font-weight:500;min-width:160px;flex-shrink:0;">${h.desc}</span>
+<span style="font-size:10px;color:var(--text-tertiary);white-space:nowrap;">${h.typeName}</span>
+</div>`).join('');
+}
+const BUILDER_FIELDS=[
+{id:'bu',label:'Business Unit',placeholder:'COLUM'},
+{id:'acct',label:'Account',placeholder:'e.g. 61405'},
+{id:'dept',label:'Department',placeholder:'e.g. 5202102'},
+{id:'pcbu',label:'PC Business Unit',placeholder:'GENRL/SPONS/CAPTL'},
+{id:'proj',label:'Project',placeholder:'e.g. UR012345'},
+{id:'activity',label:'Activity',placeholder:'e.g. 01'},
+{id:'init',label:'Initiative',placeholder:'e.g. 29214'},
+{id:'seg',label:'Segment',placeholder:'e.g. 52000167'}
+];
+function initBuilder(){
+const container=document.getElementById('builder-fields');
+container.innerHTML=BUILDER_FIELDS.map(f=>`<div style="position:relative;">
+<label style="font-size:11px;font-weight:500;color:var(--text-secondary);display:block;margin-bottom:4px;text-transform:uppercase;">${f.label}</label>
+<input id="b-${f.id}" type="text" placeholder="${f.placeholder}" oninput="updateBuilder();showSuggestions('${f.id}')" onfocus="showSuggestions('${f.id}')" class="b-input" style="width:100%;">
+<div id="sug-${f.id}" style="display:none;position:absolute;top:100%;left:0;right:0;background:var(--bg);border:0.5px solid var(--border);border-top:none;border-radius:0 0 var(--radius-md) var(--radius-md);max-height:160px;overflow-y:auto;z-index:10;box-shadow:0 4px 12px rgba(0,0,0,0.1);"></div>
+</div>`).join('');
+}
+function getSuggestions(fieldId,q){
+const ql=q.toLowerCase();
+const match=items=>items.filter(i=>i.code.toLowerCase().includes(ql)||i.desc.toLowerCase().includes(ql)).slice(0,6).map(i=>({code:i.code,desc:i.desc}));
+const fixed=items=>items.filter(i=>i.code.toLowerCase().includes(ql)||i.desc.toLowerCase().includes(ql)).slice(0,6);
+switch(fieldId){
+case 'acct':return match(REF_DATA.accounts.items);
+case 'init':return match(REF_DATA.initiatives.items);
+case 'seg':return match(REF_DATA.segments.items);
+case 'bu':return fixed([{code:'COLUM',desc:'Columbia University'}]);
+case 'pcbu':return fixed([{code:'GENRL',desc:'General/Unrestricted'},{code:'SPONS',desc:'Sponsored'},{code:'CAPTL',desc:'Capital'}]);
+case 'proj':return fixed([{code:'UR012345',desc:'Unrestricted'},{code:'GG012345',desc:'Gov Grant'},{code:'PG012345',desc:'Private Grant'},{code:'GT012345',desc:'Gift'},{code:'EN012345',desc:'Endowment'},{code:'CP012345',desc:'Capital'}]);
+case 'dept':return fixed([{code:'5202102',desc:"ENG Dean's Office"},{code:'5201104',desc:'ENG Dept'}]);
+default:return[];
+}
+}
+function showSuggestions(fieldId){
+const input=document.getElementById('b-'+fieldId);
+const panel=document.getElementById('sug-'+fieldId);
+const q=input.value.trim();
+if(q.length<1){panel.style.display='none';return;}
+const suggestions=getSuggestions(fieldId,q);
+if(!suggestions.length){panel.style.display='none';return;}
+panel.innerHTML=suggestions.map((s,i)=>`<div onmousedown="pickSuggestion('b-${fieldId}','sug-${fieldId}','${s.code}');event.preventDefault();" style="padding:7px 12px;border-bottom:0.5px solid var(--border);cursor:pointer;display:flex;gap:10px;background:${i%2===0?'var(--bg)':'var(--bg-secondary)'};">
+<span style="font-family:var(--font-mono);font-size:11px;font-weight:600;min-width:50px;">${s.code}</span>
+<span style="font-size:12px;color:var(--text-secondary);">${s.desc}</span>
+</div>`).join('');
+panel.style.display='block';
+}
+function pickSuggestion(inputId,panelId,code){
+document.getElementById(inputId).value=code;
+document.getElementById(panelId).style.display='none';
+updateBuilder();
+}
+document.addEventListener('click',e=>{if(!e.target.closest('[id^="sug-"]')&&!e.target.closest('input'))document.querySelectorAll('[id^="sug-"]').forEach(p=>p.style.display='none');});
+function updateBuilder(){
+const vals=BUILDER_FIELDS.map(f=>(document.getElementById('b-'+f.id)||{value:''}).value.trim().toUpperCase());
+const[bu,acct,dept,pcbu,proj,act,init_,seg]=vals;
+const hasAny=vals.some(v=>v);
+const output=document.getElementById('builder-output');
+const copyBtn=document.getElementById('builder-copy-btn');
+const warn=document.getElementById('builder-warning');
+const warnings=[];
+if(pcbu==='SPONS'&&proj&&!['GG','PG'].includes(proj.substring(0,2)))warnings.push('⚠️ SPONS needs GG or PG project prefix.');
+if(pcbu==='GENRL'&&proj&&['GG','PG'].includes(proj.substring(0,2)))warnings.push('⚠️ GG/PG projects require SPONS, not GENRL.');
+if(pcbu==='CAPTL'&&proj&&proj.substring(0,2)!=='CP')warnings.push('⚠️ CAPTL needs CP project prefix.');
+if(proj&&proj.substring(0,2)==='CP'&&pcbu!=='CAPTL')warnings.push('⚠️ CP projects require CAPTL as PC Business Unit.');
+if(dept&&!dept.startsWith('52'))warnings.push('⚠️ ENG dept codes start with 52.');
+if(warnings.length){warn.innerHTML=warnings.join('<br>');warn.style.display='block';}else warn.style.display='none';
+if(!hasAny){output.innerHTML='<span style="color:var(--text-tertiary);font-style:italic;font-family:var(--font-sans);font-size:12px;">ChartString appears here</span>';copyBtn.style.display='none';return;}
+const cs=vals.filter(v=>v).join(' · ');
+const full=vals.map(v=>v||'___').join(' · ');
+output.innerHTML='<span style="flex:1;">'+full+'</span>';
+output.appendChild(copyBtn);copyBtn.style.display='inline-block';
+copyBtn.onclick=()=>{navigator.clipboard.writeText(cs).then(()=>{copyBtn.textContent='Copied!';copyBtn.style.color='#185FA5';setTimeout(()=>{copyBtn.textContent='Copy';copyBtn.style.color='';},1500);});};
+}
+const _io=new IntersectionObserver(es=>{es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('visible');_io.unobserve(e.target);}});},{threshold:0.08});
+document.querySelectorAll('section,.intro-card').forEach((el,i)=>{el.classList.add('reveal');el.style.transitionDelay=i*0.07+'s';_io.observe(el);});
+initBuilder();renderPills();renderScenarioTabs();
+  </script>
+ </body>
+</html>
